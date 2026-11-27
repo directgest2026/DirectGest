@@ -1078,9 +1078,9 @@ export function QuotesListPage() {
           <section className="quote-print-sheet">
             <header className="mb-8 flex items-center justify-between border-b border-gray-300 pb-5">
               <div className="flex items-center gap-3">
-                <img src="/gestiva-mark.png" alt="Logo Gestiva — Gestão Comercial" className="h-14 w-14 object-contain" />
+                <img src="/directgest-mark.png" alt="Logo Direct Gest — Sistema de Gestão" className="h-14 w-14 object-contain" />
                 <div>
-                  <p className="text-lg font-bold text-gray-900">Gestiva — Gestão Comercial</p>
+                  <p className="text-lg font-bold text-gray-900">Direct Gest — Sistema de Gestão</p>
                   <p className="text-sm text-gray-500">Comprovante de pagamento</p>
                 </div>
               </div>

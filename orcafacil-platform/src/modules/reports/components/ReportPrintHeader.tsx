@@ -36,13 +36,13 @@ export function ReportPrintHeader({
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <img
-            src={organizationLogoUrl || '/gestiva-logo-horizontal.png'}
+            src={organizationLogoUrl || '/directgest-logo-full.jpg'}
             alt="Logo da Empresa"
             className="h-10 max-h-12 max-w-[140px] object-contain"
           />
           <div>
             <h2 className="text-base font-black uppercase tracking-tight text-slate-900 leading-tight">
-              {organizationName || 'Gestiva — Gestão Comercial'}
+              {organizationName || 'Direct Gest — Sistema de Gestão'}
             </h2>
             <p className="text-[10px] font-semibold text-slate-600 leading-tight">
               {reportSubtitle} • {reportTitle}

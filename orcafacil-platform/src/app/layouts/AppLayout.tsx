@@ -576,7 +576,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <div
           className={`w-9 h-9 flex items-center justify-center shrink-0 ml-1.5 relative transition-colors ${
             isActive
-              ? 'text-[var(--theme-primary,#2E9E3B)] dark:text-[var(--theme-primary-dark-text,#60a5fa)]'
+              ? 'text-[var(--theme-primary,#F5820D)] dark:text-[var(--theme-primary-dark-text,#60a5fa)]'
               : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200'
           }`}
         >
@@ -749,29 +749,29 @@ export function AppLayout({ children }: { children: ReactNode }) {
           >
             {isDashboard ? (
               <div ref={headerBrandRef} className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-xs">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-xs ring-1 ring-[#E2E8F0] dark:ring-slate-700">
                   <img
-                    src="/gestiva-mark.png"
-                    alt="Gestiva Soft — Gestão Comercial"
-                    className="h-full w-full object-cover"
+                    src="/directgest-mark.png"
+                    alt="Direct Gest — Sistema de Gestão"
+                    className="h-full w-full object-contain"
                   />
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-base font-extrabold tracking-tight text-[#0E222B] dark:text-white">
-                      Gesti<span className="text-[#2E9E3B] dark:text-[#34D366]">va</span>{' '}
-                      <span className="font-normal text-[#2E9E3B] dark:text-[#34D366]">Soft</span>
+                    <h1 className="text-base tracking-tight text-[#0F294A] dark:text-white">
+                      <span className="font-extrabold">Direct</span>{' '}
+                      <span className="font-extrabold text-[#0F294A] dark:text-[#FBB03B]">Gest</span>
                     </h1>
                     <span
                       title={`Versão atual do sistema: ${systemVersion}`}
-                      className="rounded-md border border-emerald-200 dark:border-slate-800 bg-white/70 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-400 shadow-2xs"
+                      className="rounded-md border border-[#E2E8F0] dark:border-slate-800 bg-white/80 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-[#475569] dark:text-slate-400 shadow-2xs"
                     >
                       {systemVersion}
                     </span>
                   </div>
-                  <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#34D366]" />
-                    Gestão Comercial
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-[#475569] dark:text-slate-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F5820D]" />
+                    Sistema de Gestão
                   </p>
                 </div>
               </div>

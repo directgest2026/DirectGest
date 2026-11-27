@@ -176,7 +176,7 @@ export const organizationService = {
 
   /**
    * Cria uma organização de forma atômica e segura.
-   * Concede a propriedade ao criador e ativa o módulo Gestiva — Gestão Comercial.
+   * Concede a propriedade ao criador e ativa o módulo Direct Gest — Sistema de Gestão.
    */
   async createOrganization(
     name: string,

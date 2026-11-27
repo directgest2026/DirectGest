@@ -412,7 +412,7 @@ export function SystemCustomizationSection() {
                 </Badge>
               </div>
               <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
-                Escolha entre o Modo Claro e o Modo Noturno para a interface de trabalho do Gestiva — Gestão Comercial.
+                Escolha entre o Modo Claro e o Modo Noturno para a interface de trabalho do Direct Gest — Sistema de Gestão.
               </p>
             </div>
           </div>
@@ -665,7 +665,7 @@ export function SystemCustomizationSection() {
                     />
                   ) : (
                     <img
-                      src="/gestiva-logo-horizontal.png"
+                      src="/directgest-logo-full.jpg"
                       alt="Marca d'Água Padrão"
                       className="max-h-24 max-w-[85%] object-contain opacity-20 dark:opacity-15 select-none pointer-events-none"
                     />
@@ -712,7 +712,7 @@ export function SystemCustomizationSection() {
                 )}
               </div>
               <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
-                Escolha a cor principal que deseja utilizar na interface do Gestiva — Gestão Comercial. A alteração será aplicada em todos os módulos.
+                Escolha a cor principal que deseja utilizar na interface do Direct Gest — Sistema de Gestão. A alteração será aplicada em todos os módulos.
               </p>
             </div>
           </div>

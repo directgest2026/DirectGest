@@ -56,7 +56,7 @@ export const PLATFORM_MODULES_CATALOG: PlatformModule[] = [
   {
     id: '1',
     code: 'orcafacil',
-    name: 'Gestiva — Gestão Comercial',
+    name: 'Direct Gest — Sistema de Gestão',
     isGloballyAvailable: true,
     description: 'Gestão comercial, clientes, serviços, materiais e propostas profissionais.',
     status: 'available',
@@ -102,7 +102,7 @@ export const moduleAccessService = {
           code: m.code as ModuleCode,
           name: meta?.name ?? m.name,
           isGloballyAvailable: m.is_globally_available,
-          description: meta?.description ?? 'Módulo da plataforma Gestiva — Gestão Comercial',
+          description: meta?.description ?? 'Módulo da plataforma Direct Gest — Sistema de Gestão',
           status: meta?.status ?? (m.is_globally_available ? 'available' : 'coming_soon'),
         }
       })

@@ -1,5 +1,5 @@
 /**
- * Utilitários para gestão centralizada de temas e cores dinâmicas no sistema Gestiva — Gestão Comercial.
+ * Utilitários para gestão centralizada de temas e cores dinâmicas no sistema Direct Gest — Sistema de Gestão.
  */
 
 export interface ThemeColorPreset {
@@ -8,13 +8,13 @@ export interface ThemeColorPreset {
   hex: string
 }
 
-export const DEFAULT_THEME_COLOR = '#2e9e3b' // Verde oficial da marca Gestiva — Gestão Comercial
+export const DEFAULT_THEME_COLOR = '#f5820d' // Laranja-Âmbar oficial Direct Gest (Padrão)
 
 export const PRESET_THEME_COLORS: ThemeColorPreset[] = [
-  { id: 'green', name: 'Verde Gestiva (Padrão)', hex: '#2e9e3b' },
-  { id: 'petrol', name: 'Azul Petróleo Gestiva', hex: '#162c36' },
-  { id: 'blue', name: 'Azul', hex: '#2563eb' },
-  { id: 'teal', name: 'Verde-água', hex: '#0d9488' },
+  { id: 'amber', name: 'Laranja-Âmbar Direct Gest (Padrão)', hex: '#f5820d' },
+  { id: 'navy', name: 'Azul-Marinho Direct Gest', hex: '#0f294a' },
+  { id: 'blue', name: 'Azul', hex: '#0284c7' },
+  { id: 'green', name: 'Verde', hex: '#15803d' },
   { id: 'violet', name: 'Roxo', hex: '#7c3aed' },
   { id: 'purple', name: 'Violeta', hex: '#9333ea' },
   { id: 'red', name: 'Vermelho', hex: '#dc2626' },

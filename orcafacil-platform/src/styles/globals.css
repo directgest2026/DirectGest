@@ -3,40 +3,57 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Paleta oficial Gestiva — Gestão Comercial: verde de crescimento e azul-petróleo escuro */
+/* Paleta oficial Direct Gest — Sistema de Gestão (Azul-Marinho #0F294A + Laranja-Âmbar #F5820D) */
 @theme {
-  --color-blue-50: #ecfdf0;
-  --color-blue-100: #d1fae0;
-  --color-blue-200: #a7f3c4;
-  --color-blue-300: #6ee79f;
-  --color-blue-400: #45b636;
-  --color-blue-500: #2e9e3b;
-  --color-blue-600: #2e9e3b;
-  --color-blue-700: #23812e;
-  --color-blue-800: #1e3a47;
-  --color-blue-900: #162c36;
-  --color-blue-950: #0f2028;
+  --color-blue-50: #eff4fa;
+  --color-blue-100: #dce7f5;
+  --color-blue-200: #c7d8eb;
+  --color-blue-300: #8cb0d8;
+  --color-blue-400: #4c7eb5;
+  --color-blue-500: #1b4272;
+  --color-blue-600: #0f294a;
+  --color-blue-700: #0a1d36;
+  --color-blue-800: #08172b;
+  --color-blue-900: #0f294a;
+  --color-blue-950: #071529;
 }
 
-/* Variáveis de design do sistema */
+/* Variáveis de design centralizadas do Direct Gest */
 @layer base {
   :root {
-    --color-brand-50: oklch(97% 0.02 150);
-    --color-brand-100: oklch(93% 0.05 150);
-    --color-brand-500: oklch(58% 0.16 145);
-    --color-brand-600: oklch(50% 0.16 145);
-    --color-brand-700: oklch(42% 0.14 145);
+    --dg-primary: #0f294a;
+    --dg-primary-hover: #0a1d36;
+    --dg-primary-active: #071529;
+    --dg-accent: #f5820d;
+    --dg-accent-hover: #d96b00;
+    --dg-accent-light: #fff7ed;
+    --dg-accent-border: #fed7aa;
+    --dg-bg: #f8fafc;
+    --dg-surface: #ffffff;
+    --dg-border: #e2e8f0;
+    --dg-text: #0f172a;
+    --dg-text-muted: #475569;
+    --dg-success: #15803d;
+    --dg-warning: #d97706;
+    --dg-error: #dc2626;
+    --dg-info: #0284c7;
 
-    /* Tokens centralizados do tema visual da Gestiva — Gestão Comercial */
-    --theme-primary: #2e9e3b;
-    --theme-primary-hover: #23812e;
-    --theme-primary-active: #162c36;
-    --theme-primary-light: #ecfdf0;
-    --theme-primary-subtle: #e6f7ea;
-    --theme-primary-border: #bbf7d0;
+    --color-brand-50: #eff4fa;
+    --color-brand-100: #dce7f5;
+    --color-brand-500: #1b4272;
+    --color-brand-600: #0f294a;
+    --color-brand-700: #0a1d36;
+
+    /* Tokens centralizados do tema visual do Direct Gest — Sistema de Gestão (Padrão: #F5820D) */
+    --theme-primary: #f5820d;
+    --theme-primary-hover: #d96b00;
+    --theme-primary-active: #b85a00;
+    --theme-primary-light: #fff7ed;
+    --theme-primary-subtle: #ffedd5;
+    --theme-primary-border: #fed7aa;
     --theme-primary-text: #ffffff;
-    --theme-primary-dark-bg: rgba(22, 44, 54, 0.45);
-    --theme-primary-dark-text: #86efac;
+    --theme-primary-dark-bg: rgba(245, 130, 13, 0.22);
+    --theme-primary-dark-text: #fdba74;
   }
 
   * {

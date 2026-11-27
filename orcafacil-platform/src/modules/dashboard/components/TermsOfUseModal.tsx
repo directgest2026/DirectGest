@@ -174,7 +174,7 @@ export function TermsOfUseModal() {
             </div>
             <p className="text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed">
               Estes Termos de Uso e Condições de Licença constituem um contrato vinculante entre você e a plataforma{' '}
-              <strong>Gestiva — Gestão Comercial</strong> para o <strong>{planName}</strong>.
+              <strong>Direct Gest — Sistema de Gestão</strong> para o <strong>{planName}</strong>.
             </p>
           </div>
 
@@ -218,7 +218,7 @@ export function TermsOfUseModal() {
           />
           <span className="text-xs font-medium text-gray-800 dark:text-slate-200 leading-relaxed">
             Li e aceito integralmente os <strong>Termos de Uso e Licenciamento do {planName}</strong> e a{' '}
-            <strong>Política de Privacidade</strong> da plataforma Gestiva — Gestão Comercial.
+            <strong>Política de Privacidade</strong> da plataforma Direct Gest — Sistema de Gestão.
           </span>
         </label>
 

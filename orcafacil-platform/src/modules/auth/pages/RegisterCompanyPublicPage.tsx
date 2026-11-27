@@ -456,7 +456,7 @@ export function RegisterCompanyPublicPage() {
   )
 
   return (
-    <main className="relative min-h-screen w-full flex flex-col justify-between items-center bg-gradient-to-br from-[#0B132B] via-[#162C36] to-[#1E293B] text-slate-100 px-4 py-8 sm:px-6 lg:px-8 overflow-x-hidden selection:bg-blue-600 selection:text-white">
+    <main className="relative min-h-screen w-full flex flex-col justify-between items-center bg-gradient-to-br from-[#0B132B] via-[#0F294A] to-[#1E293B] text-slate-100 px-4 py-8 sm:px-6 lg:px-8 overflow-x-hidden selection:bg-blue-600 selection:text-white">
       {/* Botão de Fechar / Voltar para a Apresentação */}
       <Link
         to="/#como-funciona"
@@ -467,7 +467,7 @@ export function RegisterCompanyPublicPage() {
         <X className="h-5 w-5 sm:h-6 sm:w-6 transition-transform group-hover:rotate-90 duration-200" />
       </Link>
 
-      {/* Elementos visuais de fundo combinando com a identidade visual da Gestiva — Gestão Comercial */}
+      {/* Elementos visuais de fundo combinando com a identidade visual da Direct Gest — Sistema de Gestão */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -493,7 +493,7 @@ export function RegisterCompanyPublicPage() {
               Cadastrar Nova Empresa
             </h1>
             <p className="mt-2 text-xs sm:text-sm text-slate-300 max-w-md">
-              GESTIVA — GESTÃO COMERCIAL • Comece agora seu período de 30 dias de teste grátis com liberação imediata
+              DIRECT GEST — SISTEMA DE GESTÃO • Comece agora seu período de 30 dias de teste grátis com liberação imediata
             </p>
           </header>
 
@@ -959,7 +959,7 @@ export function RegisterCompanyPublicPage() {
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-12 rounded-xl bg-[#2E9E3B] hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-xl bg-[#F5820D] hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <>
@@ -993,7 +993,7 @@ export function RegisterCompanyPublicPage() {
       </div>
 
       <footer className="w-full max-w-5xl py-6 text-center text-xs text-slate-400">
-        © 2026 GESTIVA — GESTÃO COMERCIAL. Todos os direitos reservados.
+        © 2026 DIRECT GEST — SISTEMA DE GESTÃO. Todos os direitos reservados.
       </footer>
     </main>
   )

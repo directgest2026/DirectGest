@@ -20,7 +20,7 @@ export function generateQuotePdf(
     format: 'a4',
   })
 
-  const orgName = options?.organizationName || 'Gestiva — Gestão Comercial'
+  const orgName = options?.organizationName || 'Direct Gest — Sistema de Gestão'
   const pageWidth = doc.internal.pageSize.getWidth()
   const pageHeight = doc.internal.pageSize.getHeight()
   const margin = 14
@@ -32,7 +32,7 @@ export function generateQuotePdf(
   doc.setFillColor(15, 23, 42) // Slate 900
   doc.rect(margin, currentY, contentWidth, 22, 'F')
 
-  // Logomarca Gestiva — Gestão Comercial sobre fundo claro
+  // Logomarca Direct Gest — Sistema de Gestão sobre fundo claro
   doc.setFillColor(248, 247, 243)
   doc.roundedRect(margin + 3, currentY + 3, 16, 16, 2, 2, 'F')
   doc.addImage(CONTROLESOFT_MARK_DATA_URL, 'PNG', margin + 3.5, currentY + 3.5, 15, 15)

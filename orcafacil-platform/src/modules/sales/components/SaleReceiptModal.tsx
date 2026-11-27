@@ -94,8 +94,8 @@ export function SaleReceiptModal({ open, sale, onClose }: SaleReceiptModalProps)
           >
             {/* Cabeçalho do Cupom */}
             <div className="text-center border-b border-gray-200 pb-3">
-              <img src="/gestiva-logo-horizontal.png" alt="Gestiva — Gestão Comercial" className="mx-auto mb-2 h-14 object-contain" />
-              <p className="font-bold text-sm tracking-wider uppercase">Gestiva — Gestão Comercial</p>
+              <img src="/directgest-logo-full.jpg" alt="Direct Gest — Sistema de Gestão" className="mx-auto mb-2 h-14 object-contain" />
+              <p className="font-bold text-sm tracking-wider uppercase">Direct Gest — Sistema de Gestão</p>
               <p className="text-[11px] text-gray-500 mt-0.5">COMPROVANTE DE VENDA NÃO FISCAL</p>
               <p className="text-[10px] text-gray-400 mt-1">{fullYearDate}</p>
               <p className="text-xs font-semibold text-gray-900 mt-1">Pedido: {sale.saleNumber}</p>

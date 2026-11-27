@@ -660,7 +660,7 @@ export function SuggestionsAdminPage() {
                                   isAi ? (
                                     <>
                                       <Headset className="h-3.5 w-3.5" />
-                                      <span>Suporte Gestiva — Gestão Comercial</span>
+                                      <span>Suporte Direct Gest — Sistema de Gestão</span>
                                     </>
                                   ) : (
                                     'Você (Proprietário)'

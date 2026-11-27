@@ -9,9 +9,9 @@ interface BrandLogoProps {
 }
 
 const markSizes = {
-  sm: 'h-9 w-9 rounded-lg',
-  md: 'h-11 w-11 rounded-xl',
-  lg: 'h-12 w-12 rounded-xl',
+  sm: 'h-9 w-9 rounded-lg p-1',
+  md: 'h-11 w-11 rounded-xl p-1',
+  lg: 'h-12 w-12 rounded-xl p-1',
 }
 
 const titleSizes = {
@@ -29,14 +29,19 @@ export function BrandLogo({
 }: BrandLogoProps) {
   return (
     <div className={cn('inline-flex min-w-0 max-w-full items-center', className)}>
-      <img
-        src="/gestiva-mark.png"
-        alt="Gestiva Soft — Gestão Comercial"
+      <span
         className={cn(
-          'shrink-0 object-cover shadow-xs ring-1 ring-white/10',
+          'inline-flex shrink-0 items-center justify-center overflow-hidden bg-white shadow-xs ring-1',
+          dark ? 'ring-white/20' : 'ring-[#E2E8F0] dark:ring-slate-700',
           markSizes[size],
         )}
-      />
+      >
+        <img
+          src="/directgest-mark.png"
+          alt="Direct Gest — Sistema de Gestão"
+          className="h-full w-full object-contain"
+        />
+      </span>
       <div
         aria-hidden={!showName}
         className={cn(
@@ -46,30 +51,32 @@ export function BrandLogo({
       >
         <div
           className={cn(
-            'truncate font-extrabold tracking-tight leading-none',
+            'truncate tracking-tight leading-none',
             titleSizes[size],
-            dark ? 'text-white' : 'text-[#0E222B] dark:text-white',
+            dark ? 'text-white' : 'text-[#0F294A] dark:text-white',
           )}
         >
-          Gesti<span className="text-[#34D366]">va</span>{' '}
-          <span className="font-normal text-[#34D366]">Soft</span>
+          <span className="font-extrabold">Direct</span>{' '}
+          <span className={cn('font-extrabold', dark ? 'text-[#FBB03B]' : 'text-[#0F294A] dark:text-slate-200')}>
+            Gest
+          </span>
         </div>
         <div
           className={cn(
             'mt-1 truncate text-[9px] font-semibold uppercase tracking-[0.22em]',
-            dark ? 'text-[#86EFAC]' : 'text-[#334155] dark:text-slate-300',
+            dark ? 'text-slate-300' : 'text-[#475569] dark:text-slate-400',
           )}
         >
-          Gestão Comercial
+          Sistema de Gestão
         </div>
         {showSubtitle && (
           <div
             className={cn(
               'mt-0.5 truncate text-[9px] font-medium tracking-wide',
-              dark ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400',
+              dark ? 'text-[#F5820D]' : 'text-[#F5820D]',
             )}
           >
-            Mais controle. Mais resultados.
+            Gestão comercial inteligente
           </div>
         )}
       </div>

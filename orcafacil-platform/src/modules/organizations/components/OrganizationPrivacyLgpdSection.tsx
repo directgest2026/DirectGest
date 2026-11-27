@@ -323,7 +323,7 @@ export function OrganizationPrivacyLgpdSection({
 
             <div className="rounded-xl border border-gray-200 dark:border-slate-800 bg-gray-50/70 dark:bg-slate-900/50 p-4 space-y-1.5">
               <span className="font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400 block">
-                Papel da Gestiva — Gestão Comercial
+                Papel da Direct Gest — Sistema de Gestão
               </span>
               <p className="text-gray-700 dark:text-slate-300 leading-relaxed">
                 <strong>OPERADORA TECNOLÓGICA:</strong> Realizamos o armazenamento seguro com

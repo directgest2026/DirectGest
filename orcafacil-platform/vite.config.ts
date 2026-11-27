@@ -11,14 +11,14 @@ function seoPrerenderLandingPlugin(): Plugin {
   const seoSnapshotHtml = `
       <main id="seo-prerender" style="max-width:960px;margin:0 auto;padding:24px;color:#0f172a;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
         <header>
-          <h1>Gestiva — Gestão Comercial: Controle financeiro, estoque e vendas em um único sistema</h1>
+          <h1>Direct Gest — Sistema de Gestão: Controle financeiro, estoque e vendas em um único sistema</h1>
           <p>
-            Gestiva — Gestão Comercial é um ERP em nuvem para pequenas e médias empresas. Gestão gerencial simples, rápida e inteligente com financeiro, caixa, estoque, vendas, dashboard e relatórios estratégicos. Frente de caixa (PDV) rápido,
+            Direct Gest — Sistema de Gestão é um ERP em nuvem para pequenas e médias empresas. Gestão gerencial simples, rápida e inteligente com financeiro, caixa, estoque, vendas, dashboard e relatórios estratégicos. Frente de caixa (PDV) rápido,
             controle de estoque, leitor de código de barras, financeiro, ordens de serviço e emissão fiscal em um único SaaS.
           </p>
         </header>
         <section aria-labelledby="seo-modulos">
-          <h2 id="seo-modulos">Módulos do Sistema Gestiva — Gestão Comercial</h2>
+          <h2 id="seo-modulos">Módulos do Sistema Direct Gest — Sistema de Gestão</h2>
           <h3>Frente de Caixa (PDV) Ágil e Venda Direta em Segundos</h3>
           <p>Atenda no balcão sem filas com leitura de código de barras, balança, múltiplos meios de pagamento (PIX, Dinheiro, Cartão) e comprovante térmico ou A4.</p>
           <h3>Controle de Estoque e Vendas com Importação de NF-e e Margem</h3>
@@ -38,8 +38,8 @@ function seoPrerenderLandingPlugin(): Plugin {
           </ul>
         </section>
         <section aria-labelledby="seo-faq">
-          <h2 id="seo-faq">Perguntas Frequentes sobre o Gestiva — Gestão Comercial</h2>
-          <h3>O sistema Gestiva — Gestão Comercial funciona 100% online na nuvem?</h3>
+          <h2 id="seo-faq">Perguntas Frequentes sobre o Direct Gest — Sistema de Gestão</h2>
+          <h3>O sistema Direct Gest — Sistema de Gestão funciona 100% online na nuvem?</h3>
           <p>Sim. Funciona direto no navegador de computadores, notebooks, tablets e celulares, sem instalação pesada ou servidor local.</p>
           <h3>O PDV integra com leitor de código de barras, balança e impressora térmica?</h3>
           <p>Sim. Compatível com leitores USB/sem fio, balanças de checkout e impressoras térmicas (58mm/80mm) ou folha A4.</p>

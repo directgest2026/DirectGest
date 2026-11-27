@@ -171,7 +171,7 @@ export const DEFAULT_PLAN_TERMS: Record<string, PlanTermConfig> = {
     content: `TERMOS E CONDIÇÕES GERAIS DE USO E LICENCIAMENTO DE SOFTWARE (SaaS)
 
 1. DISPOSIÇÕES GERAIS
-Estes Termos e Condições Gerais constituem um contrato vinculante entre a contratante e a plataforma Gestiva — Gestão Comercial. Ao criar uma conta, usufruir do período de teste de 30 dias ou contratar qualquer plano de acesso, você declara ter lido e concordado com as cláusulas deste instrumento.
+Estes Termos e Condições Gerais constituem um contrato vinculante entre a contratante e a plataforma Direct Gest — Sistema de Gestão. Ao criar uma conta, usufruir do período de teste de 30 dias ou contratar qualquer plano de acesso, você declara ter lido e concordado com as cláusulas deste instrumento.
 
 2. LICENÇA DE USO
 A licença é pessoal, temporária, revogável e intransferível, operada sob a modalidade SaaS em nuvem. A titularidade dos direitos autorais e propriedade intelectual sobre a plataforma e seu código-fonte permanecem exclusivamente com a fornecedora.

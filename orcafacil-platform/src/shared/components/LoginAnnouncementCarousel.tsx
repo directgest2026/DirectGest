@@ -185,7 +185,7 @@ export function LoginAnnouncementCarousel({
             <BrandLogo dark />
           </div>
           <div className="my-auto text-center max-w-sm mx-auto">
-            <p className="text-sm font-semibold text-blue-300">Gestiva — Gestão Comercial</p>
+            <p className="text-sm font-semibold text-blue-300">Direct Gest — Sistema de Gestão</p>
             <p className="mt-2 text-xs text-slate-400">Potencialize a administração da sua empresa</p>
           </div>
           <div className="h-6" />
@@ -239,7 +239,7 @@ export function LoginAnnouncementCarousel({
         )}
       </div>
 
-      {/* Topo: Logo Gestiva — Gestão Comercial e Link externo */}
+      {/* Topo: Logo Direct Gest — Sistema de Gestão e Link externo */}
       {isFullscreen && (
         <div className="relative z-30 flex items-center justify-between p-8 xl:p-10 pointer-events-auto">
           <BrandLogo dark />

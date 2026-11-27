@@ -12,17 +12,12 @@ import {
   FileText,
   Save,
   ExternalLink,
-  LayoutDashboard,
-  LogIn,
-  Eye,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
   announcementService,
   type SystemAnnouncement,
-  type AnnouncementTargetPage,
 } from '@shared/services/announcement.service'
-import { LoginAnnouncementCarousel } from '@shared/components/LoginAnnouncementCarousel'
 
 async function compressImageFile(file: File): Promise<string> {
   // Suporte a GIF: não passa pelo canvas para preservar a animação dos quadros
@@ -73,34 +68,21 @@ async function compressImageFile(file: File): Promise<string> {
 }
 
 export function AnnouncementsAdminPage() {
-  const [activeTab, setActiveTab] = useState<AnnouncementTargetPage>('dashboard')
   const [announcements, setAnnouncements] = useState<SystemAnnouncement[]>([])
-  const [dashboardCount, setDashboardCount] = useState<number>(0)
-  const [loginCount, setLoginCount] = useState<number>(0)
   const [isLoading, setIsLoading] = useState(true)
   const [isUploading, setIsUploading] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [savedBannerId, setSavedBannerId] = useState<string | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [showLivePreview, setShowLivePreview] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const loadData = async (target: AnnouncementTargetPage = activeTab) => {
+  const loadData = async () => {
     setIsLoading(true)
     try {
-      const [targetRes, allRes] = await Promise.all([
-        announcementService.listAll(target),
-        announcementService.listAll(),
-      ])
-
+      const targetRes = await announcementService.listAll('dashboard')
       if (targetRes.success && targetRes.data) {
         setAnnouncements(targetRes.data)
-      }
-
-      if (allRes.success && allRes.data) {
-        setDashboardCount(allRes.data.filter((a) => (a.targetPage || 'dashboard') === 'dashboard').length)
-        setLoginCount(allRes.data.filter((a) => a.targetPage === 'login').length)
       }
     } finally {
       setIsLoading(false)
@@ -108,14 +90,8 @@ export function AnnouncementsAdminPage() {
   }
 
   useEffect(() => {
-    void loadData(activeTab)
-  }, [activeTab])
-
-  const handleTabChange = (tab: AnnouncementTargetPage) => {
-    setActiveTab(tab)
-    setError('')
-    setMessage('')
-  }
+    void loadData()
+  }, [])
 
   const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files
@@ -137,14 +113,13 @@ export function AnnouncementsAdminPage() {
           imageUrl: dataUrl,
           title: file.name.replace(/\.[^/.]+$/, ''),
           orderIndex: currentCount,
-          targetPage: activeTab,
+          targetPage: 'dashboard',
         })
         count++
       }
 
-      const destLabel = activeTab === 'login' ? 'na tela de login' : 'na tela inicial'
-      setMessage(`${count} imagem(ns) adicionada(s) com sucesso aos anúncios ${destLabel}!`)
-      await loadData(activeTab)
+      setMessage(`${count} imagem(ns) adicionada(s) com sucesso aos anúncios da tela inicial!`)
+      await loadData()
     } catch {
       setError('Erro ao processar as imagens selecionadas.')
     } finally {
@@ -157,11 +132,6 @@ export function AnnouncementsAdminPage() {
     try {
       await announcementService.delete(id)
       setAnnouncements((prev) => prev.filter((a) => a.id !== id))
-      if (activeTab === 'dashboard') {
-        setDashboardCount((c) => Math.max(0, c - 1))
-      } else {
-        setLoginCount((c) => Math.max(0, c - 1))
-      }
     } catch {
       setError('Erro ao excluir anúncio.')
     }
@@ -201,7 +171,7 @@ export function AnnouncementsAdminPage() {
         title: ann.title,
         linkUrl: ann.linkUrl,
         summary: ann.summary,
-        targetPage: ann.targetPage || activeTab,
+        targetPage: ann.targetPage || 'dashboard',
       })
       if (res.success) {
         setSavedBannerId(ann.id)
@@ -236,7 +206,7 @@ export function AnnouncementsAdminPage() {
             Anúncios e Banners do Sistema
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Gerencie os comunicados e novidades da Tela Inicial e da Página de Login.
+            Gerencie os comunicados e novidades exibidos na Tela Inicial do sistema.
           </p>
         </div>
 
@@ -256,69 +226,9 @@ export function AnnouncementsAdminPage() {
             className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-md transition disabled:opacity-50 cursor-pointer"
           >
             <Upload className="h-4 w-4" />
-            {isUploading
-              ? 'Importando Imagens/GIFs...'
-              : `Importar Imagens (${activeTab === 'login' ? 'Tela de Login' : 'Tela Inicial'})`}
+            {isUploading ? 'Importando Imagens/GIFs...' : 'Importar Imagens (Tela Inicial)'}
           </button>
         </div>
-      </div>
-
-      {/* SELETOR DE ABAS: TELA INICIAL vs TELA DE LOGIN */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-        <button
-          type="button"
-          onClick={() => handleTabChange('dashboard')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-            activeTab === 'dashboard'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25 ring-2 ring-blue-400/40'
-              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-blue-400'
-          }`}
-        >
-          <LayoutDashboard className="h-4 w-4" />
-          <span>Tela Inicial</span>
-          <span
-            className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
-              activeTab === 'dashboard'
-                ? 'bg-white/20 text-white'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            {dashboardCount}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleTabChange('login')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-            activeTab === 'login'
-              ? 'bg-purple-600 text-white shadow-md shadow-purple-500/25 ring-2 ring-purple-400/40'
-              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-purple-400'
-          }`}
-        >
-          <LogIn className="h-4 w-4" />
-          <span>Tela de Login</span>
-          <span
-            className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
-              activeTab === 'login'
-                ? 'bg-white/20 text-white'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            {loginCount}
-          </span>
-        </button>
-
-        {activeTab === 'login' && announcements.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowLivePreview((prev) => !prev)}
-            className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-100 transition cursor-pointer"
-          >
-            <Eye className="h-3.5 w-3.5" />
-            <span>{showLivePreview ? 'Ocultar Pré-visualização' : 'Pré-visualizar na Tela de Login'}</span>
-          </button>
-        )}
       </div>
 
       {message && (
@@ -335,58 +245,27 @@ export function AnnouncementsAdminPage() {
       )}
 
       {/* Regra de Comportamento Card */}
-      {activeTab === 'dashboard' ? (
-        <div className="p-4 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900/60 text-xs text-blue-950 dark:text-blue-200 space-y-1">
-          <div className="font-bold flex items-center gap-1.5">
-            <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            Regra de Exibição na Tela Inicial:
-          </div>
-          <p>
-            • As imagens passam automaticamente a cada <strong>3 segundos</strong>.
-          </p>
-          <p>
-            • Se o usuário posicionar o mouse em cima da imagem, a rotação é <strong>pausada</strong> mantendo a imagem visível.
-          </p>
-          <p>
-            • Ao retirar o cursor do mouse, a transição retoma o ciclo de 3 segundos.
-          </p>
+      <div className="p-4 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900/60 text-xs text-blue-950 dark:text-blue-200 space-y-1">
+        <div className="font-bold flex items-center gap-1.5">
+          <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          Regra de Exibição na Tela Inicial:
         </div>
-      ) : (
-        <div className="p-4 rounded-xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-200/70 dark:border-purple-900/60 text-xs text-purple-950 dark:text-purple-200 space-y-1">
-          <div className="font-bold flex items-center gap-1.5">
-            <Clock className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-            Regra de Exibição na Tela de Login:
-          </div>
-          <p>
-            • As imagens passam automaticamente a cada <strong>8 segundos</strong> (conforme configurado).
-          </p>
-          <p>
-            • Ficam em destaque no painel lateral esquerdo da página de login para todos os visitantes e operadores.
-          </p>
-          <p>
-            • Se o usuário posicionar o cursor sobre a imagem, a rotação é <strong>pausada</strong>.
-          </p>
-        </div>
-      )}
-
-      {/* PRÉ-VISUALIZAÇÃO AO VIVO (TELA DE LOGIN) */}
-      {activeTab === 'login' && showLivePreview && announcements.length > 0 && (
-        <div className="rounded-2xl border-2 border-purple-300 dark:border-purple-800 bg-slate-900 p-6 space-y-3">
-          <div className="flex items-center justify-between text-xs text-purple-300 font-bold">
-            <span>Pré-visualização da Tela de Login (Rotação a cada 8 segundos):</span>
-            <span className="text-[11px] font-normal text-slate-400">Dimensões reais de exibição</span>
-          </div>
-          <div className="h-[360px] w-full max-w-2xl mx-auto">
-            <LoginAnnouncementCarousel variant="contained" />
-          </div>
-        </div>
-      )}
+        <p>
+          • As imagens passam automaticamente a cada <strong>3 segundos</strong>.
+        </p>
+        <p>
+          • Se o usuário posicionar o mouse em cima da imagem, a rotação é <strong>pausada</strong> mantendo a imagem visível.
+        </p>
+        <p>
+          • Ao retirar o cursor do mouse, a transição retoma o ciclo de 3 segundos.
+        </p>
+      </div>
 
       {/* Lista de Imagens de Anúncio */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            {activeTab === 'login' ? 'Banners da Tela de Login' : 'Banners da Tela Inicial'} ({announcements.length})
+            Banners da Tela Inicial ({announcements.length})
           </h2>
           <span className="text-xs text-slate-500">
             Você pode importar várias imagens de uma vez (JPG, PNG, GIF, WebP)
@@ -405,12 +284,10 @@ export function AnnouncementsAdminPage() {
           >
             <Upload className="h-10 w-10 text-slate-400 mx-auto mb-3" />
             <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-              {activeTab === 'login'
-                ? 'Nenhuma imagem cadastrada para a Tela de Login ainda'
-                : 'Nenhuma imagem de anúncio importada para a Tela Inicial ainda'}
+              Nenhuma imagem de anúncio importada para a Tela Inicial ainda
             </p>
             <p className="text-xs text-slate-500 mt-1">
-              Clique aqui para selecionar e importar imagens para {activeTab === 'login' ? 'a Tela de Login' : 'a Tela Inicial'}
+              Clique aqui para selecionar e importar imagens para a Tela Inicial
             </p>
           </div>
         ) : (

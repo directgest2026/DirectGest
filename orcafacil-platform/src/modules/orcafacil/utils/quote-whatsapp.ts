@@ -49,7 +49,7 @@ export function buildQuoteWhatsAppMessage(
   }
 
   msg += `Qualquer dúvida, estamos à inteira disposição!\n`
-  msg += `*${organizationName || 'Gestiva — Gestão Comercial'}*`
+  msg += `*${organizationName || 'Direct Gest — Sistema de Gestão'}*`
 
   return msg
 }

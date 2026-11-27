@@ -39,7 +39,7 @@ import {
   type AccessPlan,
 } from '@modules/companies/services/access-plan.service'
 import { BrandLogo } from '@shared/components/BrandLogo'
-import { GestivaDashboardMockup } from '../components/GestivaDashboardMockup'
+import { DirectGestDashboardMockup } from '../components/DirectGestDashboardMockup'
 import { Button } from '@shared/components/ui/Button'
 import { formatCurrency } from '@shared/utils/monetary'
 import { siteAccessTrackerService } from '@shared/services/site-access-tracker.service'
@@ -296,9 +296,9 @@ export function PresentationPage() {
 
   const faqItems = [
     {
-      question: 'O sistema Gestiva funciona 100% online na nuvem?',
+      question: 'O sistema Direct Gest funciona 100% online na nuvem?',
       answer:
-        'Sim. O GESTIVA — GESTÃO COMERCIAL é um sistema gerencial online na nuvem que funciona direto no navegador de computadores, notebooks, tablets e celulares, sem precisar instalar programas pesados ou manter servidor local.',
+        'Sim. O DIRECT GEST — SISTEMA DE GESTÃO é um sistema gerencial online na nuvem que funciona direto no navegador de computadores, notebooks, tablets e celulares, sem precisar instalar programas pesados ou manter servidor local.',
     },
     {
       question: 'O PDV integra com leitor de código de barras, balança e impressora térmica?',
@@ -344,7 +344,7 @@ export function PresentationPage() {
       {/* ===================================================================== */}
       {/* BARRA DE NAVEGAÇÃO FLUTUANTE (ESTILO MODERNO SAAS)                     */}
       {/* ===================================================================== */}
-      <header className="sticky top-0 z-40 border-b border-slate-800 bg-[#162C36] shadow-md">
+      <header className="sticky top-0 z-40 border-b border-slate-800 bg-[#0F294A] shadow-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-8">
             <Link to="/apresentacao" className="flex items-center gap-2.5">
@@ -383,7 +383,7 @@ export function PresentationPage() {
             {user ? (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2E9E3B] to-[#45B636] hover:from-[#23812E] hover:to-[#2E9E3B] px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#2E9E3B]/30 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#F5820D] to-[#F5820D] hover:from-[#D96B00] hover:to-[#F5820D] px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#F5820D]/30 transition-all cursor-pointer"
               >
                 <span>Acesso ao Sistema</span>
                 <ArrowRight className="h-4 w-4" />
@@ -391,7 +391,7 @@ export function PresentationPage() {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2E9E3B] to-[#45B636] hover:from-[#23812E] hover:to-[#2E9E3B] px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#2E9E3B]/30 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#F5820D] to-[#F5820D] hover:from-[#D96B00] hover:to-[#F5820D] px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#F5820D]/30 transition-all cursor-pointer"
               >
                 <LogIn className="h-4 w-4 text-white" />
                 <span>Acesso ao Sistema</span>
@@ -402,30 +402,30 @@ export function PresentationPage() {
       </header>
 
       {/* ===================================================================== */}
-      {/* HERO SECTION GESTIVA — DASHBOARD ERP + CTAs                           */}
+      {/* HERO SECTION DIRECT GEST — DASHBOARD ERP + CTAs                           */}
       {/* ===================================================================== */}
       <section
         id="visao-geral"
-        className="relative overflow-hidden bg-gradient-to-b from-[#F8FAFC] via-white to-[#ECFDF0] pt-10 pb-20 sm:pt-16 sm:pb-24"
+        className="relative overflow-hidden bg-gradient-to-b from-[#F8FAFC] via-white to-[#EFF4FA] pt-10 pb-20 sm:pt-16 sm:pb-24"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 -top-40 -z-0 transform-gpu overflow-hidden blur-3xl"
         >
-          <div className="mx-auto aspect-[1155/678] w-[72rem] bg-gradient-to-tr from-[#2E9E3B]/20 via-[#45B636]/10 to-[#162C36]/10 opacity-80" />
+          <div className="mx-auto aspect-[1155/678] w-[72rem] bg-gradient-to-tr from-[#F5820D]/20 via-[#F5820D]/10 to-[#0F294A]/10 opacity-80" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-10">
             <div className="text-center lg:text-left">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#2E9E3B]/20 bg-white/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#162C36] shadow-xs backdrop-blur-sm">
-                <span className="h-2 w-2 rounded-full bg-[#45B636]" />
-                Mais controle. Mais resultados.
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#F5820D]/20 bg-white/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0F294A] shadow-xs backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-[#F5820D]" />
+                Sistema de Gestão
               </span>
 
-              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#162C36] sm:text-5xl lg:text-[3.4rem] leading-[1.1]">
+              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#0F294A] sm:text-5xl lg:text-[3.4rem] leading-[1.1]">
                 Controle{' '}
-                <span className="bg-gradient-to-r from-[#2E9E3B] to-[#45B636] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#F5820D] to-[#F5820D] bg-clip-text text-transparent">
                   financeiro, estoque e vendas
                 </span>{' '}
                 em um único sistema.
@@ -439,10 +439,10 @@ export function PresentationPage() {
               {/* Botões de Ação */}
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
                 <a
-                  href="https://wa.me/5531986848490?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20uma%20demonstra%C3%A7%C3%A3o%20da%20Gestiva%20%E2%80%94%20Gest%C3%A3o%20Comercial."
+                  href="https://wa.me/5531986848490?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20uma%20demonstra%C3%A7%C3%A3o%20da%20Direct%20Gest%20%E2%80%94%20Sistema%20de%20Gest%C3%A3o."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#2E9E3B] to-[#23812E] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-[#2E9E3B]/30 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#2E9E3B]/40 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#F5820D] to-[#D96B00] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-[#F5820D]/30 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#F5820D]/40 cursor-pointer"
                 >
                   <span>Solicitar Demonstração</span>
                   <ArrowRight className="h-4 w-4" />
@@ -450,25 +450,25 @@ export function PresentationPage() {
 
                 <a
                   href="#como-funciona"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-[#45B636]/50 bg-white px-7 py-4 text-sm font-bold text-[#162C36] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#45B636] hover:bg-[#45B636]/10"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-[#F5820D]/50 bg-white px-7 py-4 text-sm font-bold text-[#0F294A] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#F5820D] hover:bg-[#F5820D]/10"
                 >
-                  <CheckCircle2 className="h-4 w-4 text-[#45B636]" />
+                  <CheckCircle2 className="h-4 w-4 text-[#F5820D]" />
                   <span>Teste Grátis</span>
                 </a>
               </div>
 
               <a
                 href="#planos"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#334155] hover:text-[#2E9E3B] transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#334155] hover:text-[#F5820D] transition-colors"
               >
-                <Layers className="h-3.5 w-3.5 text-[#2E9E3B]" />
+                <Layers className="h-3.5 w-3.5 text-[#F5820D]" />
                 Ver planos e módulos disponíveis
               </a>
 
               {/* Selos de Confiança e Diferenciais */}
               <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2.5 text-xs font-semibold text-[#334155]">
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-[#45B636]" />
+                  <CheckCircle2 className="h-4 w-4 text-[#F5820D]" />
                   30 dias grátis no 1º mês
                 </span>
                 <span className="inline-flex items-center gap-1.5">
@@ -484,13 +484,13 @@ export function PresentationPage() {
                   Sem contrato de Fidelidade
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[#2E9E3B]" />
+                  <ShieldCheck className="h-4 w-4 text-[#F5820D]" />
                   Sistema em nuvem seguro e LGPD
                 </span>
               </div>
             </div>
 
-            <GestivaDashboardMockup />
+            <DirectGestDashboardMockup />
           </div>
         </div>
       </section>
@@ -498,7 +498,7 @@ export function PresentationPage() {
       <section className="relative pb-20 sm:pb-24 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-8 max-w-2xl text-center">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#162C36]">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F294A]">
               ERP completo para pequenas e médias empresas
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#334155]">
@@ -553,7 +553,7 @@ export function PresentationPage() {
                     onClick={() => setActiveShowcaseTab(tab.id)}
                     className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#162C36] text-white shadow-md shadow-slate-900/15'
+                        ? 'bg-[#0F294A] text-white shadow-md shadow-slate-900/15'
                         : 'bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-blue-600'
                     }`}
                   >
@@ -571,16 +571,16 @@ export function PresentationPage() {
               })}
             </div>
 
-            {/* Moldura do Sistema Gestiva — Gestão Comercial */}
+            {/* Moldura do Sistema Direct Gest — Sistema de Gestão */}
             <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xl shadow-blue-950/10">
               {/* Barra de título da janela */}
-              <div className="flex items-center justify-between border-b border-slate-800 bg-[#162C36] px-4 py-3 text-xs text-slate-300">
+              <div className="flex items-center justify-between border-b border-slate-800 bg-[#0F294A] px-4 py-3 text-xs text-slate-300">
                 <div className="flex items-center gap-2">
                   <span className="h-3 w-3 rounded-full bg-rose-500/80" />
                   <span className="h-3 w-3 rounded-full bg-amber-400/80" />
                   <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
                   <span className="ml-2 font-semibold text-white">
-                    GESTIVA — GESTÃO COMERCIAL Multi-Módulos
+                    DIRECT GEST — SISTEMA DE GESTÃO Multi-Módulos
                   </span>
                 </div>
                 <div className="hidden sm:flex items-center gap-2">
@@ -633,7 +633,7 @@ export function PresentationPage() {
                     >
                       <img
                         src="/showcase-pdv-venda.jpg"
-                        alt="Tela de Frente de Caixa PDV do sistema comercial Gestiva — Gestão Comercial com leitor de código de barras, carrinho de vendas e finalização de pagamento"
+                        alt="Tela de Frente de Caixa PDV do sistema comercial Direct Gest — Sistema de Gestão com leitor de código de barras, carrinho de vendas e finalização de pagamento"
                         className="h-full w-full object-cover"
                         loading="lazy"
                       />
@@ -748,7 +748,7 @@ export function PresentationPage() {
                       >
                         <img
                           src="/showcase-os-lista.jpg"
-                          alt="Painel de Ordens de Serviço e Gestão Comercial do Gestiva — Gestão Comercial com indicadores e status em tempo real"
+                          alt="Painel de Ordens de Serviço e Gestão Comercial do Direct Gest — Sistema de Gestão com indicadores e status em tempo real"
                           className="h-full w-full object-cover"
                           loading="lazy"
                         />
@@ -1010,7 +1010,7 @@ export function PresentationPage() {
       {/* ===================================================================== */}
       {/* COMO FUNCIONA O TESTE GRÁTIS DE 1 MÊS E A REGRA DO PRÓXIMO MÊS         */}
       {/* ===================================================================== */}
-      <section id="como-funciona" className="py-20 bg-[#162C36] text-white">
+      <section id="como-funciona" className="py-20 bg-[#0F294A] text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
@@ -1121,14 +1121,14 @@ export function PresentationPage() {
                     isModulesOpen ? 'z-30' : 'z-10'
                   } ${
                     isPopular
-                      ? 'border-2 border-[#2E9E3B] bg-white shadow-xl shadow-blue-600/10 ring-4 ring-blue-600/5'
+                      ? 'border-2 border-[#F5820D] bg-white shadow-xl shadow-blue-600/10 ring-4 ring-blue-600/5'
                       : isAvailable
                         ? 'border border-slate-200/90 bg-white shadow-sm hover:border-blue-300 hover:shadow-md'
                         : 'border border-dashed border-slate-300 bg-slate-50/80 opacity-90'
                   }`}
                 >
                   {isPopular && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#2E9E3B] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm whitespace-nowrap">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#F5820D] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm whitespace-nowrap">
                       ★ Mais Escolhido pelas Empresas
                     </div>
                   )}
@@ -1291,7 +1291,7 @@ export function PresentationPage() {
                             <button
                               type="button"
                               onClick={() => handleChoosePlan(plan)}
-                              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#2E9E3B] hover:bg-blue-700 px-3 py-2 text-xs font-bold text-white shadow-xs transition-colors cursor-pointer"
+                              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5820D] hover:bg-blue-700 px-3 py-2 text-xs font-bold text-white shadow-xs transition-colors cursor-pointer"
                             >
                               <span>Escolher Plano</span>
                               <Zap className="h-3.5 w-3.5" />
@@ -1329,8 +1329,8 @@ export function PresentationPage() {
                         onClick={() => handleChoosePlan(plan)}
                         className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer ${
                           isPopular
-                            ? 'bg-[#2E9E3B] text-white shadow-md shadow-blue-600/25 hover:bg-blue-700'
-                            : 'bg-slate-900 text-white hover:bg-[#2E9E3B]'
+                            ? 'bg-[#F5820D] text-white shadow-md shadow-blue-600/25 hover:bg-blue-700'
+                            : 'bg-slate-900 text-white hover:bg-[#F5820D]'
                         }`}
                       >
                         <span>Escolher Plano</span>
@@ -1470,7 +1470,7 @@ export function PresentationPage() {
               Criptografia de Ponta a Ponta e 100% em Conformidade com a LGPD
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-              O Gestiva — Gestão Comercial foi projetado desde a sua arquitetura base para garantir a total proteção,
+              O Direct Gest — Sistema de Gestão foi projetado desde a sua arquitetura base para garantir a total proteção,
               confidencialidade e integridade dos dados da sua empresa e dos seus clientes, em estrita
               conformidade com a <strong>Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</strong>.
             </p>
@@ -1607,7 +1607,7 @@ export function PresentationPage() {
 
               <div className="mt-5">
                 <a
-                  href="https://wa.me/5531986848490?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20algumas%20d%C3%BAvidas%20sobre%20a%20Gestiva%20%E2%80%94%20Gest%C3%A3o%20Comercial."
+                  href="https://wa.me/5531986848490?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20algumas%20d%C3%BAvidas%20sobre%20a%20Direct%20Gest%20%E2%80%94%20Sistema%20de%20Gest%C3%A3o."
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/25 transition-all cursor-pointer"
@@ -1629,7 +1629,7 @@ export function PresentationPage() {
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <BrandLogo dark showSubtitle size="sm" />
             <span className="text-slate-400">
-              © 2026 GESTIVA — GESTÃO COMERCIAL. Todos os direitos reservados.
+              © 2026 DIRECT GEST — SISTEMA DE GESTÃO. Todos os direitos reservados.
             </span>
           </div>
 
@@ -1816,7 +1816,7 @@ export function PresentationPage() {
                       setDetailsPlan(null)
                       handleChoosePlan(detailsPlan)
                     }}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2E9E3B] px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5820D] px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
                   >
                     <Zap className="h-3.5 w-3.5" />
                     <span>Escolher Plano</span>

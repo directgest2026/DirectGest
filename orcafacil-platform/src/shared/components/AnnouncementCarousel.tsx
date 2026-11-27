@@ -162,13 +162,13 @@ export function AnnouncementCarousel({
   if (isLoading) {
     return (
       <div className="relative flex flex-col items-center justify-center h-full min-h-[260px] sm:min-h-[340px] rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-xs select-none">
-        {/* Spinner giratório com a marca Gestiva — Gestão Comercial */}
+        {/* Spinner giratório com a marca Direct Gest — Sistema de Gestão */}
         <div className="relative flex items-center justify-center w-14 h-14 mb-3">
           <div className="absolute inset-0 rounded-full border-2 border-blue-500/20 border-t-blue-600 dark:border-t-blue-400 animate-spin" />
           <div className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 p-1 shadow-2xs ring-1 ring-slate-200 dark:ring-slate-700">
             <img
-              src="/gestiva-mark.png"
-              alt="Gestiva — Gestão Comercial"
+              src="/directgest-mark.png"
+              alt="Direct Gest — Sistema de Gestão"
               className="h-full w-full object-contain"
             />
           </div>

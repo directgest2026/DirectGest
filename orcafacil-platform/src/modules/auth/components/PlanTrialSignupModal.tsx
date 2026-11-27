@@ -648,7 +648,7 @@ export function PlanTrialSignupModal({
                       navigate('/')
                     }
                   }}
-                  className="w-full sm:w-auto gap-2 bg-[#2E9E3B] hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold"
+                  className="w-full sm:w-auto gap-2 bg-[#F5820D] hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold"
                 >
                   <span>
                     {completedData.requiresEmailConfirmation
@@ -1000,7 +1000,7 @@ export function PlanTrialSignupModal({
                     >
                       Política de Privacidade e Proteção de Dados (LGPD)
                     </Link>{' '}
-                    da plataforma Gestiva — Gestão Comercial.
+                    da plataforma Direct Gest — Sistema de Gestão.
                   </span>
                 </label>
 
@@ -1044,7 +1044,7 @@ export function PlanTrialSignupModal({
                   <Button
                     type="submit"
                     isLoading={isSubmitting}
-                    className="flex-1 sm:flex-initial gap-2 bg-[#2E9E3B] hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold shadow-md shadow-blue-600/20"
+                    className="flex-1 sm:flex-initial gap-2 bg-[#F5820D] hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold shadow-md shadow-blue-600/20"
                   >
                     <span>
                       {useFreeTrial

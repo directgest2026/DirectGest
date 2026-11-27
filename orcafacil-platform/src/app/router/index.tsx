@@ -338,7 +338,7 @@ export const router = createBrowserRouter([
     element: <Navigate to="/checkout" replace />,
   },
 
-  // Rotas do módulo Gestiva — Gestão Comercial (protegidas por autenticação e concessão de módulo)
+  // Rotas do módulo Direct Gest — Sistema de Gestão (protegidas por autenticação e concessão de módulo)
   {
     path: '/sales/pdv',
     element: <Navigate to="/orcafacil/sales/pdv" replace />,

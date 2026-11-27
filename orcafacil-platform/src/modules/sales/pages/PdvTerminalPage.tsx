@@ -41,8 +41,10 @@ import {
   LogOut,
   Maximize,
   Minus,
+  Package,
   Plus,
   Phone,
+  Search,
   Printer,
   QrCode,
   Receipt,
@@ -85,48 +87,8 @@ export function PdvTerminalPage() {
   const canManagePdvRegisters = isSystemOwner(user)
   const navigate = useNavigate()
 
-  // Marca d'água / imagem de fundo personalizada do PDV (sincronizada com organização e storage local)
-  const [localPdvBg, setLocalPdvBg] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null
-    try {
-      return (
-        (currentOrganization?.id ? localStorage.getItem(`pdv_bg_${currentOrganization.id}`) : null) ||
-        localStorage.getItem('pdv_bg_last') ||
-        localStorage.getItem('pdv_background_url') ||
-        currentOrganization?.logoUrl ||
-        null
-      )
-    } catch {
-      return currentOrganization?.logoUrl || null
-    }
-  })
-
-  useEffect(() => {
-    const syncBackground = () => {
-      try {
-        const bg =
-          currentOrganization?.pdvBackgroundUrl ||
-          (currentOrganization?.id ? localStorage.getItem(`pdv_bg_${currentOrganization.id}`) : null) ||
-          localStorage.getItem('pdv_bg_last') ||
-          localStorage.getItem('pdv_background_url') ||
-          currentOrganization?.logoUrl ||
-          null
-        setLocalPdvBg(bg)
-      } catch {
-        setLocalPdvBg(currentOrganization?.pdvBackgroundUrl || currentOrganization?.logoUrl || null)
-      }
-    }
-
-    syncBackground()
-    window.addEventListener('storage', syncBackground)
-    return () => window.removeEventListener('storage', syncBackground)
-  }, [currentOrganization?.pdvBackgroundUrl, currentOrganization?.logoUrl, currentOrganization?.id])
-
-  const pdvBackgroundUrl =
-    currentOrganization?.pdvBackgroundUrl ||
-    (localPdvBg && localPdvBg !== 'null' ? localPdvBg : null) ||
-    currentOrganization?.logoUrl ||
-    '/gestiva-logo-horizontal.png'
+  // Logo exibida no terminal PDV sobre fundo branco
+  const pdvLogoUrl = currentOrganization?.logoUrl || '/directgest-logo-full.jpg'
 
   // Sessão de Caixa e Seleção de Terminal PDV
   const [registers, setRegisters] = useState<CashRegister[]>([])
@@ -343,6 +305,91 @@ export function PdvTerminalPage() {
     setQuantityInput('')
     setModalOperation('multiply')
     setShowQuantityModal(true)
+  }
+
+  // Consulta Rápida de Valor de Produto (F10)
+  const [showPriceCheckModal, setShowPriceCheckModal] = useState(false)
+  const [priceCheckQuery, setPriceCheckQuery] = useState('')
+  const [priceCheckProduct, setPriceCheckProduct] = useState<InventoryItem | null>(null)
+  const [priceCheckNotFound, setPriceCheckNotFound] = useState(false)
+  const priceCheckInputRef = useRef<HTMLInputElement>(null)
+
+  const handleOpenPriceCheckModal = useCallback(() => {
+    setPriceCheckQuery('')
+    setPriceCheckProduct(null)
+    setPriceCheckNotFound(false)
+    setShowPriceCheckModal(true)
+    setTimeout(() => {
+      priceCheckInputRef.current?.focus()
+    }, 60)
+  }, [])
+
+  const handleClosePriceCheckModal = useCallback(() => {
+    setShowPriceCheckModal(false)
+    setPriceCheckQuery('')
+    setPriceCheckNotFound(false)
+    setTimeout(() => {
+      barcodeInputRef.current?.focus()
+    }, 60)
+  }, [])
+
+  const priceCheckMatches = useMemo(() => {
+    const q = priceCheckQuery.trim().toLowerCase()
+    if (q.length < 2) return []
+    return inventoryItems
+      .filter(
+        (item) =>
+          item.isActive &&
+          (item.name.toLowerCase().includes(q) ||
+            (item.barcode && item.barcode.toLowerCase().includes(q)) ||
+            (item.sku && item.sku.toLowerCase().includes(q))),
+      )
+      .slice(0, 8)
+  }, [inventoryItems, priceCheckQuery])
+
+  const handleSelectPriceCheckProduct = (item: InventoryItem) => {
+    setPriceCheckProduct(item)
+    setPriceCheckNotFound(false)
+    setPriceCheckQuery('')
+    pdvSound.playScan()
+    setTimeout(() => {
+      priceCheckInputRef.current?.focus()
+    }, 30)
+  }
+
+  const handlePriceCheckSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const raw = priceCheckQuery.trim()
+    if (!raw) return
+    const lower = raw.toLowerCase()
+    const exact = inventoryItems.find(
+      (item) =>
+        item.isActive &&
+        ((item.barcode && item.barcode.toLowerCase() === lower) ||
+          (item.sku && item.sku.toLowerCase() === lower) ||
+          item.name.toLowerCase() === lower),
+    )
+    const found =
+      exact ||
+      inventoryItems.find(
+        (item) =>
+          item.isActive &&
+          (item.name.toLowerCase().includes(lower) ||
+            (item.barcode && item.barcode.toLowerCase().includes(lower)) ||
+            (item.sku && item.sku.toLowerCase().includes(lower))),
+      )
+
+    if (found) {
+      handleSelectPriceCheckProduct(found)
+    } else {
+      setPriceCheckProduct(null)
+      setPriceCheckNotFound(true)
+      pdvSound.playError()
+      setPriceCheckQuery('')
+      setTimeout(() => {
+        priceCheckInputRef.current?.focus()
+      }, 30)
+    }
   }
 
   const handleConfirmQuantity = (e?: React.FormEvent) => {
@@ -1060,6 +1107,7 @@ export function PdvTerminalPage() {
         showCancelSaleModal ||
         showMovementModal ||
         showQuantityModal ||
+        showPriceCheckModal ||
         showReceiptModal ||
         Boolean(closedSessionReport)
 
@@ -1152,6 +1200,13 @@ export function PdvTerminalPage() {
         if (e.key === 'F9') {
           e.preventDefault()
           handleOpenQuantityModal()
+          return
+        }
+
+        // F10 — Consultar Valor do Produto
+        if (e.key === 'F10') {
+          e.preventDefault()
+          handleOpenPriceCheckModal()
           return
         }
 
@@ -1342,6 +1397,12 @@ export function PdvTerminalPage() {
           setModalOperation((prev) => (prev === 'multiply' ? 'subtract' : 'multiply'))
           return
         }
+      } else if (showPriceCheckModal) {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          handleClosePriceCheckModal()
+          return
+        }
       }
     }
 
@@ -1356,7 +1417,10 @@ export function PdvTerminalPage() {
     showCancelSaleModal,
     showMovementModal,
     showQuantityModal,
+    showPriceCheckModal,
     showReceiptModal,
+    handleOpenPriceCheckModal,
+    handleClosePriceCheckModal,
     quantityInput,
     modalOperation,
     closedSessionReport,
@@ -1394,31 +1458,7 @@ export function PdvTerminalPage() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans select-none overflow-hidden">
-      {/* Imagem de Marca d'Água no Fundo do PDV */}
-      {pdvBackgroundUrl && (
-        <div
-          className="absolute inset-0 pointer-events-none select-none overflow-hidden z-0 flex items-center justify-center"
-          aria-hidden="true"
-        >
-          {/* Modo claro: plano de fundo personalizado do PDV (ou logo) */}
-          <div
-            className="absolute inset-0 bg-center bg-no-repeat opacity-[0.12] dark:hidden transition-opacity duration-500 pointer-events-none"
-            style={{
-              backgroundImage: `url("${pdvBackgroundUrl}")`,
-              backgroundSize: 'min(920px, 75vw)',
-            }}
-          />
-          {/* Modo escuro: remove o plano de fundo personalizado e mantém apenas a logo */}
-          <div
-            className="hidden dark:block absolute inset-0 bg-center bg-no-repeat opacity-[0.09] transition-opacity duration-500 pointer-events-none"
-            style={{
-              backgroundImage: `url("${currentOrganization?.logoUrl || '/gestiva-logo-horizontal.png'}")`,
-              backgroundSize: 'min(920px, 75vw)',
-            }}
-          />
-        </div>
-      )}
+    <div className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans select-none overflow-hidden">
 
       {/* ============================================================== */}
       {/* 1. BARRA SUPERIOR DO TERMINAL (STATUS, CAIXA, OPERADOR, HORÁRIO) */}
@@ -1431,7 +1471,7 @@ export function PdvTerminalPage() {
             </div>
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Gestiva — Gestão Comercial
+                Direct Gest — Sistema de Gestão
               </span>
               <h1 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                 PONTO DE VENDA (PDV)
@@ -1503,7 +1543,7 @@ export function PdvTerminalPage() {
         {/* COLUNA ESQUERDA: LEITURA DE CÓDIGO DE BARRAS E TABELA DE PRODUTOS (8/12) */}
         <section className="lg:col-span-8 flex flex-col gap-4 overflow-hidden">
           {/* CAMPO DE LEITURA DE CÓDIGO DE BARRAS */}
-          <div className="rounded-2xl border-2 border-emerald-500/50 dark:border-emerald-500/40 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md p-3 shadow-md relative">
+          <div className="rounded-2xl border-2 border-emerald-500/50 dark:border-emerald-500/40 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md p-3 shadow-md relative z-30">
             <div className="flex items-center justify-between pb-1.5 px-1 text-xs text-slate-600 dark:text-slate-400">
               <span className="font-semibold flex items-center gap-1.5">
                 <Barcode className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -1571,7 +1611,7 @@ export function PdvTerminalPage() {
 
               {/* SUGESTÕES DE PRODUTOS COM ESTOQUE DISPONÍVEL */}
               {matchedProducts.length > 0 && barcodeQuery.trim().length >= 2 && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl divide-y divide-slate-100 dark:divide-slate-800">
                   <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950/80 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex justify-between items-center">
                     <span>Produtos com Estoque Disponível</span>
                     <span>Clique para bipar</span>
@@ -1624,18 +1664,18 @@ export function PdvTerminalPage() {
             )}
           </div>
 
-          {/* TABELA DE PRODUTOS DA VENDA ATUAL COM MARCA D'ÁGUA GIGANTE */}
-          <div className="relative flex-1 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 backdrop-blur-md overflow-hidden shadow-xs">
-            {/* Camada de Marca d'Água Grande cobrindo o carrinho (igual ao exemplo Gestiva — Gestão Comercial) */}
-            {pdvBackgroundUrl && (
+          {/* TABELA DE PRODUTOS DA VENDA ATUAL COM LOGO CENTRALIZADA EM FUNDO BRANCO */}
+          <div className="relative z-10 flex-1 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+            {/* Logo centralizada no carrinho */}
+            {pdvLogoUrl && (
               <div
                 className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 p-6 overflow-hidden"
                 aria-hidden="true"
               >
                 <img
-                  src={pdvBackgroundUrl}
-                  alt="Marca d'Água do PDV"
-                  className="w-auto h-auto max-w-[82%] max-h-[80%] object-contain opacity-[0.16] dark:opacity-[0.12] transition-opacity duration-300 pointer-events-none"
+                  src={pdvLogoUrl}
+                  alt="Logo Direct Gest — Sistema de Gestão"
+                  className="w-auto h-auto max-w-[70%] max-h-[70%] object-contain opacity-[0.18] dark:opacity-[0.12] transition-opacity duration-300 pointer-events-none"
                 />
               </div>
             )}
@@ -1942,6 +1982,18 @@ export function PdvTerminalPage() {
                 ? `${quantityOperation === 'subtract' ? 'Subtrair' : 'Multiplicar'} (${nextItemQuantity}x)`
                 : 'Quantidade'}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenPriceCheckModal}
+            className="flex items-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-3.5 py-2.5 text-slate-800 dark:text-slate-100 font-bold border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-all shadow-xs cursor-pointer whitespace-nowrap"
+          >
+            <Search className="h-4.5 w-4.5 text-[#F5820D] shrink-0" />
+            <kbd className="rounded-lg bg-[#F5820D]/15 px-2 py-0.5 text-[#D96B00] dark:text-[#FBB03B] font-mono font-black text-xs">
+              F10
+            </kbd>
+            <span>Consultar Valor Produto</span>
           </button>
         </div>
 
@@ -3008,9 +3060,9 @@ export function PdvTerminalPage() {
 
           <div className="pdv-closure-receipt-print" style={{ display: 'none' }}>
             <div style={{ textAlign: 'center', borderBottom: '1px dashed #000', paddingBottom: '8px', marginBottom: '8px' }}>
-              <img src="/gestiva-logo-horizontal.png" alt="Gestiva — Gestão Comercial" style={{ display: 'block', margin: '0 auto 6px', height: '48px', objectFit: 'contain' }} />
+              <img src="/directgest-logo-full.jpg" alt="Direct Gest — Sistema de Gestão" style={{ display: 'block', margin: '0 auto 6px', height: '48px', objectFit: 'contain' }} />
               <p style={{ fontWeight: 'bold', fontSize: '13px', textTransform: 'uppercase' }}>
-                {currentOrganization?.name || 'Gestiva — Gestão Comercial'}
+                {currentOrganization?.name || 'Direct Gest — Sistema de Gestão'}
               </p>
               <p style={{ fontWeight: 'bold', fontSize: '11px', marginTop: '2px' }}>
                 COMPROVANTE DE FECHAMENTO DE CAIXA
@@ -3125,11 +3177,192 @@ export function PdvTerminalPage() {
                 Visto da Supervisão / Gerência
               </p>
               <p style={{ fontSize: '8px', color: '#555' }}>
-                Impresso em: {new Date().toLocaleString('pt-BR')} • PDV Gestiva — Gestão Comercial
+                Impresso em: {new Date().toLocaleString('pt-BR')} • PDV Direct Gest — Sistema de Gestão
               </p>
             </div>
           </div>
         </>
+      )}
+      {/* ============================================================== */}
+      {/* MODAL: CONSULTAR VALOR DO PRODUTO (ATALHO F10 / FECHAR ESC)     */}
+      {/* ============================================================== */}
+      {showPriceCheckModal && (
+        <div className="fixed inset-0 z-70 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between bg-[#0F294A] px-6 py-4 text-white">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5820D] text-white shadow-sm">
+                  <Search className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-extrabold tracking-tight">
+                    Consultar Valor Produto
+                  </h2>
+                  <p className="text-xs text-slate-300">
+                    Bipe o código de barras ou digite o nome / SKU do produto
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleClosePriceCheckModal}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-3 py-1.5 text-xs font-bold text-white transition cursor-pointer"
+              >
+                <kbd className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-[11px]">ESC</kbd>
+                <span>Voltar ao PDV</span>
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              <div className="relative">
+                <form onSubmit={handlePriceCheckSubmit} className="relative flex items-center">
+                  <Barcode className="absolute left-4 h-5 w-5 text-[#F5820D] pointer-events-none" />
+                  <input
+                    ref={priceCheckInputRef}
+                    type="text"
+                    value={priceCheckQuery}
+                    onChange={(e) => {
+                      setPriceCheckQuery(e.target.value)
+                      if (priceCheckNotFound) setPriceCheckNotFound(false)
+                    }}
+                    placeholder="Bipe o produto ou digite nome, código de barras ou SKU..."
+                    autoComplete="off"
+                    className="w-full rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 py-3.5 pl-12 pr-28 text-base font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#F5820D] focus:bg-white dark:focus:bg-slate-950 focus:outline-hidden"
+                  />
+                  <button
+                    type="submit"
+                    className="absolute right-2 rounded-lg bg-[#F5820D] hover:bg-[#D96B00] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition cursor-pointer"
+                  >
+                    Consultar
+                  </button>
+                </form>
+
+                {priceCheckMatches.length > 0 && (
+                  <div className="absolute left-0 right-0 top-full z-20 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
+                    {priceCheckMatches.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectPriceCheckProduct(item)}
+                        className="flex w-full items-center justify-between px-4 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+                      >
+                        <div className="min-w-0 pr-3">
+                          <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                            {item.name}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            SKU: #{item.sku || '—'}
+                            {item.barcode ? ` • EAN: ${item.barcode}` : ''} • Saldo: {item.quantityOnHand} {item.unit}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-sm font-black text-[#0F294A] dark:text-[#FBB03B]">
+                          {formatCurrency(item.unitPrice)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {priceCheckNotFound && (
+                <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30 p-4 text-sm font-semibold text-rose-700 dark:text-rose-300">
+                  <AlertTriangle className="h-5 w-5 shrink-0" />
+                  <span>Produto não encontrado. Verifique o código de barras ou digite o nome novamente.</span>
+                </div>
+              )}
+
+              {priceCheckProduct ? (
+                <div className="rounded-2xl border-2 border-[#0F294A]/15 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 p-5 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div className="flex items-start gap-4 min-w-0">
+                      {priceCheckProduct.imagePath ? (
+                        <img
+                          src={priceCheckProduct.imagePath}
+                          alt={priceCheckProduct.name}
+                          className="h-20 w-20 shrink-0 rounded-xl border border-slate-200 bg-white object-cover shadow-xs"
+                        />
+                      ) : (
+                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-slate-400">
+                          <Package className="h-8 w-8" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <span className="inline-block rounded-md bg-[#0F294A]/10 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-[#0F294A] dark:text-slate-300">
+                          Cód. #{priceCheckProduct.sku || '—'}
+                        </span>
+                        <h3 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white leading-snug">
+                          {priceCheckProduct.name}
+                        </h3>
+                        {(priceCheckProduct.category || priceCheckProduct.brand) && (
+                          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                            {[priceCheckProduct.category, priceCheckProduct.brand].filter(Boolean).join(' • ')}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 rounded-2xl bg-[#0F294A] px-5 py-3.5 text-right text-white shadow-md">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#FBB03B]">
+                        Valor Unitário ({priceCheckProduct.unit})
+                      </p>
+                      <p className="mt-0.5 text-3xl font-black tracking-tight text-white">
+                        {formatCurrency(priceCheckProduct.unitPrice)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 border-t border-slate-200 dark:border-slate-800 pt-4 text-xs">
+                    <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
+                      <span className="text-[10px] font-bold uppercase text-slate-400 block">Código de Barras</span>
+                      <span className="mt-0.5 font-mono font-bold text-slate-800 dark:text-slate-200 block">
+                        {priceCheckProduct.barcode || 'Não informado'}
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
+                      <span className="text-[10px] font-bold uppercase text-slate-400 block">Estoque Atual</span>
+                      <span
+                        className={`mt-0.5 font-bold block ${
+                          Number(priceCheckProduct.quantityOnHand) <= 0
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-emerald-700 dark:text-emerald-400'
+                        }`}
+                      >
+                        {priceCheckProduct.quantityOnHand} {priceCheckProduct.unit}
+                      </span>
+                    </div>
+                    <div className="col-span-2 sm:col-span-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
+                      <span className="text-[10px] font-bold uppercase text-slate-400 block">Unidade</span>
+                      <span className="mt-0.5 font-bold text-slate-800 dark:text-slate-200 block">
+                        {priceCheckProduct.unit}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-10 text-center">
+                  <Barcode className="mx-auto h-10 w-10 text-slate-400 mb-2" />
+                  <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                    Pronto para consulta
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Bipe o código de barras com o leitor ou digite o nome do produto acima para visualizar o preço e os detalhes.
+                  </p>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-3 text-xs text-slate-500">
+                <span>Pressione <kbd className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono font-bold">ESC</kbd> a qualquer momento para voltar ao PDV.</span>
+                <button
+                  type="button"
+                  onClick={handleClosePriceCheckModal}
+                  className="rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 px-4 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 transition cursor-pointer"
+                >
+                  Voltar ao PDV (ESC)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

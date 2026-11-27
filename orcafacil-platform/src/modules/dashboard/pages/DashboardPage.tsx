@@ -577,7 +577,7 @@ export function DashboardPage() {
 
         <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-slate-200 dark:border-slate-800 pt-5 text-xs text-slate-400 dark:text-slate-500">
           <CircleDollarSign aria-hidden="true" className="h-3.5 w-3.5" />
-          Gestiva — Gestão Comercial
+          Direct Gest — Sistema de Gestão
           <span>•</span>
           <span>{currentOrganization?.name ?? 'Organização'}</span>
           <span>•</span>

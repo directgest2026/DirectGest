@@ -591,7 +591,7 @@ export function SystemUpdatesAdminPage() {
                   className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono text-gray-900 dark:text-white"
                 />
                 <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                  Ao salvar, a versão é imediatamente propagada em tempo real para a página inicial (ao lado de Gestiva — Gestão Comercial) e para todos os usuários logados.
+                  Ao salvar, a versão é imediatamente propagada em tempo real para a página inicial (ao lado de Direct Gest — Sistema de Gestão) e para todos os usuários logados.
                 </p>
               </div>
 

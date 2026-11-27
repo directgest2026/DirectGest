@@ -19,9 +19,9 @@ describe('theme-color utilities', () => {
     document.documentElement.removeAttribute('style')
   })
 
-  it('contains expected presets including default green, petrol, blue, teal, purple, etc.', () => {
+  it('contains expected presets including default amber, navy, blue, green, etc.', () => {
     expect(PRESET_THEME_COLORS.length).toBeGreaterThanOrEqual(11)
-    const defaultPreset = PRESET_THEME_COLORS.find((p) => p.id === 'green')
+    const defaultPreset = PRESET_THEME_COLORS.find((p) => p.id === 'amber')
     expect(defaultPreset?.hex).toBe(DEFAULT_THEME_COLOR)
   })
 

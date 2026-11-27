@@ -560,7 +560,7 @@ export function SalesMainChartView({
                       ? '#f59e0b'
                       : isHovered
                         ? '#1d4ed8'
-                        : '#2E9E3B'
+                        : '#F5820D'
 
                   return (
                     <g
@@ -645,7 +645,7 @@ export function SalesMainChartView({
 
                   <polyline
                     fill="none"
-                    stroke="#2E9E3B"
+                    stroke="#F5820D"
                     strokeWidth={3.5}
                     strokeLinejoin="round"
                     strokeLinecap="round"
@@ -664,7 +664,7 @@ export function SalesMainChartView({
                     const isMax = maxPoint && p.key === maxPoint.key && p.revenue > 0
                     const isMin = minPoint && p.key === minPoint.key && p.revenue > 0 && !isMax
                     const isHovered = hoveredIndex === idx
-                    const pointColor = isMax ? '#10b981' : isMin ? '#f59e0b' : '#2E9E3B'
+                    const pointColor = isMax ? '#10b981' : isMin ? '#f59e0b' : '#F5820D'
 
                     return (
                       <g

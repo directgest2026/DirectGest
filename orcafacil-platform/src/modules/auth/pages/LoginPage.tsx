@@ -191,8 +191,8 @@ export function LoginPage() {
   }
 
   return (
-    <main className="relative min-h-screen w-full flex flex-col justify-between items-center bg-gradient-to-br from-[#0B132B] via-[#162C36] to-[#1E293B] text-slate-100 px-4 py-8 sm:px-6 lg:px-8 overflow-x-hidden selection:bg-blue-600 selection:text-white">
-      {/* Botão de Fechar / Voltar para a Página Inicial (Gestiva — Gestão Comercial) */}
+    <main className="relative min-h-screen w-full flex flex-col justify-between items-center bg-gradient-to-br from-[#0B132B] via-[#0F294A] to-[#1E293B] text-slate-100 px-4 py-8 sm:px-6 lg:px-8 overflow-x-hidden selection:bg-blue-600 selection:text-white">
+      {/* Botão de Fechar / Voltar para a Página Inicial (Direct Gest — Sistema de Gestão) */}
       <Link
         to="/"
         title="Voltar para a página inicial"
@@ -202,7 +202,7 @@ export function LoginPage() {
         <X className="h-5 w-5 sm:h-6 sm:w-6 transition-transform group-hover:rotate-90 duration-200" />
       </Link>
 
-      {/* Elementos visuais de fundo combinando com a identidade visual da Gestiva — Gestão Comercial */}
+      {/* Elementos visuais de fundo combinando com a identidade visual da Direct Gest — Sistema de Gestão */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -227,7 +227,7 @@ export function LoginPage() {
               Acesse sua conta
             </h1>
             <p className="mt-2 text-xs sm:text-sm text-slate-300">
-              GESTIVA — GESTÃO COMERCIAL para sua empresa
+              DIRECT GEST — SISTEMA DE GESTÃO para sua empresa
             </p>
           </header>
 
@@ -421,7 +421,7 @@ export function LoginPage() {
                         Período de Avaliação Gratuita (Trial) Encerrado
                       </h3>
                       <p className="mt-1 text-xs font-semibold text-amber-900 leading-relaxed">
-                        Tempo de teste expirado, renove sua licença via PIX ou contate a Gestiva — Gestão Comercial
+                        Tempo de teste expirado, renove sua licença via PIX ou contate a Direct Gest — Sistema de Gestão
                       </p>
                       <p className="mt-0.5 text-xs text-amber-800 leading-relaxed">
                         O período de teste gratuito {expiredOrgName ? `da empresa "${expiredOrgName}"` : 'da sua empresa'} chegou ao fim. Ative seu plano instantaneamente via PIX:
@@ -440,8 +440,8 @@ export function LoginPage() {
                           href="https://wa.me/5531986848490?text=Ol%C3%A1%21%20O%20tempo%20de%20teste%20da%20minha%20empresa%20expirou.%20Gostaria%20de%20renovar%20o%20acesso%20com%20a%20JB%20Software."
                           target="_blank"
                           rel="noreferrer"
-                          title="Falar com a Gestiva — Gestão Comercial no WhatsApp"
-                          aria-label="Falar com a Gestiva — Gestão Comercial no WhatsApp"
+                          title="Falar com a Direct Gest — Sistema de Gestão no WhatsApp"
+                          aria-label="Falar com a Direct Gest — Sistema de Gestão no WhatsApp"
                           className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 transition-colors shadow-xs"
                         >
                           <WhatsAppIcon className="h-4 w-4" />
@@ -530,7 +530,7 @@ export function LoginPage() {
                 <div className="flex justify-end">
                   <Link
                     to="/forgot-password"
-                    className="text-sm font-medium text-[#2E9E3B] hover:text-blue-700"
+                    className="text-sm font-medium text-[#F5820D] hover:text-blue-700"
                   >
                     Esqueceu a senha?
                   </Link>
@@ -538,7 +538,7 @@ export function LoginPage() {
 
                 <Button
                   type="submit"
-                  className="h-11 w-full rounded-lg bg-[#2E9E3B] text-sm font-semibold hover:bg-blue-700"
+                  className="h-11 w-full rounded-lg bg-[#F5820D] text-sm font-semibold hover:bg-blue-700"
                   isLoading={isLoading}
                 >
                   Entrar
@@ -569,7 +569,7 @@ export function LoginPage() {
         </div>
 
         <footer className="w-full max-w-[600px] py-6 text-center text-xs leading-5 text-slate-400">
-          <span>© 2026 GESTIVA — GESTÃO COMERCIAL. Todos os direitos reservados.</span>
+          <span>© 2026 DIRECT GEST — SISTEMA DE GESTÃO. Todos os direitos reservados.</span>
           <span className="mx-2 hidden sm:inline">|</span>
           <Link
             to="/politica-de-privacidade?tab=terms"
