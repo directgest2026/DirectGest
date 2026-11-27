@@ -39,6 +39,7 @@ import {
   type AccessPlan,
 } from '@modules/companies/services/access-plan.service'
 import { BrandLogo } from '@shared/components/BrandLogo'
+import { FloatingWhatsAppButton } from '@shared/components/FloatingWhatsAppButton'
 import { DirectGestDashboardMockup } from '../components/DirectGestDashboardMockup'
 import { Button } from '@shared/components/ui/Button'
 import { formatCurrency } from '@shared/utils/monetary'
@@ -436,24 +437,14 @@ export function PresentationPage() {
                 gestão financeira, controle de caixa, dashboard gerencial e relatórios estratégicos.
               </p>
 
-              {/* Botões de Ação */}
+              {/* Botão de Ação */}
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
                 <a
-                  href="https://wa.me/5531986848490?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20uma%20demonstra%C3%A7%C3%A3o%20da%20Direct%20Gest%20%E2%80%94%20Sistema%20de%20Gest%C3%A3o."
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#planos"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#F5820D] to-[#D96B00] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-[#F5820D]/30 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#F5820D]/40 cursor-pointer"
                 >
                   <span>Solicitar Demonstração</span>
                   <ArrowRight className="h-4 w-4" />
-                </a>
-
-                <a
-                  href="#como-funciona"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-[#F5820D]/50 bg-white px-7 py-4 text-sm font-bold text-[#0F294A] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#F5820D] hover:bg-[#F5820D]/10"
-                >
-                  <CheckCircle2 className="h-4 w-4 text-[#F5820D]" />
-                  <span>Teste Grátis</span>
                 </a>
               </div>
 
@@ -1835,6 +1826,8 @@ export function PresentationPage() {
         availablePlans={plans}
         onSelectPlan={(plan) => setSelectedPlanForSignup(plan)}
       />
+
+      <FloatingWhatsAppButton />
     </div>
   )
 }
