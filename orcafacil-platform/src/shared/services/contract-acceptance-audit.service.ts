@@ -1227,7 +1227,7 @@ export const contractAcceptanceAuditService = {
     )
 
     doc.text(
-      `Emitido por ControleSoft / JB Gestão Inteligente • ${new Date().toISOString()} • Página 1 de 1`,
+      `Emitido por Gestiva — Gestão Comercial • ${new Date().toISOString()} • Página 1 de 1`,
       margin,
       pageHeight - 6,
     )

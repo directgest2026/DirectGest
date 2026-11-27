@@ -2,26 +2,165 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="icon" type="image/png" href="/gestiva-mark.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0f19" />
+    <meta name="theme-color" content="#2E9E3B" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="/manifest.json" />
-    <title>ControleSoft</title>
+
+    <title>Gestiva | Gestão Comercial, PDV e Estoque Online</title>
+    <meta
+      name="description"
+      content="Gestiva — Gestão Comercial: Mais controle. Mais resultados. ERP em nuvem para pequenas e médias empresas com financeiro, controle de caixa, gestão de estoque, PDV, dashboard gerencial e relatórios estratégicos."
+    />
+    <meta
+      name="keywords"
+      content="gestiva, gestão comercial, sistema comercial, sistema pdv, sistema para empresa, controle de estoque, erp online, frente de caixa, emissão fiscal"
+    />
+    <link rel="canonical" href="https://controlesoft.com/" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Gestiva — Gestão Comercial" />
+    <meta property="og:url" content="https://controlesoft.com/" />
+    <meta property="og:title" content="Gestiva | Gestão Comercial, PDV e Estoque Online" />
+    <meta
+      property="og:description"
+      content="Gestiva — Gestão Comercial: Mais controle. Mais resultados. Controle financeiro, estoque, PDV e relatórios estratégicos em um único sistema em nuvem."
+    />
+    <meta property="og:image" content="https://controlesoft.com/gestiva-logo-horizontal.png" />
+    <meta property="og:image:alt" content="Gestiva — Gestão Comercial — Mais controle. Mais resultados." />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Gestiva | Gestão Comercial, PDV e Estoque Online" />
+    <meta
+      name="twitter:description"
+      content="Gestiva — Gestão Comercial: Mais controle. Mais resultados. ERP em nuvem com financeiro, caixa, estoque, vendas e dashboard gerencial."
+    />
+    <meta name="twitter:image" content="https://controlesoft.com/gestiva-logo-horizontal.png" />
+
+    <!-- Dados Estruturados: SoftwareApplication -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Gestiva — Gestão Comercial",
+        "url": "https://controlesoft.com/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "Gestiva — Gestão Comercial: ERP em nuvem para pequenas e médias empresas com frente de caixa PDV, controle de estoque, leitor de código de barras, financeiro, ordens de serviço e emissão fiscal.",
+        "featureList": [
+          "PDV (Frente de Caixa)",
+          "Controle de Estoque",
+          "Leitor de Código de Barras e Balança",
+          "Financeiro e Fluxo de Caixa",
+          "Emissão Fiscal (NF-e e NFC-e)",
+          "Ordens de Serviço e Orçamentos Online"
+        ],
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Plano Básico",
+            "price": "99.90",
+            "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
+            "url": "https://controlesoft.com/planos"
+          },
+          {
+            "@type": "Offer",
+            "name": "Plano Básico + PDV sem NF-e",
+            "price": "129.90",
+            "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
+            "url": "https://controlesoft.com/planos"
+          },
+          {
+            "@type": "Offer",
+            "name": "Plano Completo sem emissão de NF-e e NFC-e",
+            "price": "159.90",
+            "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
+            "url": "https://controlesoft.com/planos"
+          },
+          {
+            "@type": "Offer",
+            "name": "Plano Completo com emissão de NF-e e NFC-e",
+            "price": "199.90",
+            "priceCurrency": "BRL",
+            "availability": "https://schema.org/InStock",
+            "url": "https://controlesoft.com/planos"
+          }
+        ]
+      }
+    </script>
+
+    <!-- Dados Estruturados: FAQPage -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "O sistema Gestiva funciona 100% online na nuvem?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sim. A Gestiva — Gestão Comercial oferece um ERP online na nuvem que funciona direto no navegador de computadores, notebooks, tablets e celulares, sem precisar instalar programas pesados ou manter servidor local."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "O PDV integra com leitor de código de barras, balança e impressora térmica?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sim. A frente de caixa (PDV) é compatível com leitores de código de barras USB/sem fio, balanças de checkout e impressão de comprovantes em impressoras térmicas não fiscais (58mm/80mm) ou folha A4."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Como funciona o controle de estoque e a entrada de notas fiscais?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cada venda no PDV ou pedido dá baixa automática no saldo dos produtos. Você também pode importar XML de NF-e para dar entrada no estoque, definir estoque mínimo, acompanhar validade dos produtos e controlar margens de lucro."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Como funciona o teste grátis de 1 mês e os planos mensais para empresas?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ao cadastrar sua empresa, você ganha 30 dias corridos de teste grátis nos módulos do plano escolhido sem cobrança no primeiro mês. Após o período gratuito, a assinatura mensal pode ser paga via PIX ou Boleto diretamente no sistema."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Posso controlar as permissões de acesso de cada funcionário?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sim. O administrador da empresa define exatamente quais módulos e funções cada colaborador pode acessar, além de contar com 3 níveis de permissão específicos para o controle de estoque."
+            }
+          }
+        ]
+      }
+    </script>
   </head>
-  <body style="margin: 0; background: #0b0f19;">
+  <body style="margin: 0; background: #162C36;">
     <div id="root">
-      <div id="brand-preloader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0f19;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;z-index:99999;user-select:none;">
+      <div id="brand-preloader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at top,#1E3A47 0%,#162C36 70%);color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;z-index:99999;user-select:none;">
         <div style="position:relative;display:flex;align-items:center;justify-content:center;width:96px;height:96px;margin-bottom:20px;">
-          <div style="position:absolute;inset:0;border:3px solid rgba(59,130,246,0.2);border-top-color:#3b82f6;border-radius:50%;animation:cs-spin 1s linear infinite;"></div>
-          <div style="position:relative;width:56px;height:56px;background:#ffffff;border-radius:16px;display:flex;align-items:center;justify-content:center;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,0.35);">
-            <img src="/controlesoft-mark.png" alt="ControleSoft" style="width:100%;height:100%;object-fit:contain;" />
+          <div style="position:absolute;inset:0;border:3px solid rgba(46,158,59,0.25);border-top-color:#2E9E3B;border-right-color:#45B636;border-radius:50%;animation:cs-spin 1s linear infinite;"></div>
+          <div style="position:relative;width:58px;height:58px;background:#ffffff;border-radius:16px;display:flex;align-items:center;justify-content:center;padding:5px;box-shadow:0 10px 28px rgba(46,158,59,0.35);">
+            <img src="/gestiva-mark.png" alt="Gestiva" style="width:100%;height:100%;object-fit:contain;" />
           </div>
         </div>
-        <div style="font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#f1f5f9;margin-bottom:4px;">ControleSoft</div>
-        <div style="font-size:12px;color:#94a3b8;animation:cs-pulse 1.5s ease-in-out infinite;">Carregando sistema...</div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;color:#ffffff;margin-bottom:2px;">Gesti<span style="color:#34D366;">va</span> <span style="font-weight:400;color:#34D366;">Soft</span></div>
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.28em;text-transform:uppercase;color:#86EFAC;margin-bottom:6px;">Gestão Comercial</div>
+        <div style="font-size:12px;color:#94a3b8;animation:cs-pulse 1.5s ease-in-out infinite;">Mais controle. Mais resultados.</div>
       </div>
       <style>
         @keyframes cs-spin { to { transform: rotate(360deg); } }

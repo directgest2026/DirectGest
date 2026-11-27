@@ -1,3 +1,4 @@
+import { BrandLogo } from '@shared/components/BrandLogo'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
@@ -190,8 +191,8 @@ export function LoginPage() {
   }
 
   return (
-    <main className="relative min-h-screen w-full flex flex-col justify-between items-center bg-gradient-to-br from-[#0B132B] via-[#0F172A] to-[#1E293B] text-slate-100 px-4 py-8 sm:px-6 lg:px-8 overflow-x-hidden selection:bg-blue-600 selection:text-white">
-      {/* Botão de Fechar / Voltar para a Página Inicial (ControleSoft) */}
+    <main className="relative min-h-screen w-full flex flex-col justify-between items-center bg-gradient-to-br from-[#0B132B] via-[#162C36] to-[#1E293B] text-slate-100 px-4 py-8 sm:px-6 lg:px-8 overflow-x-hidden selection:bg-blue-600 selection:text-white">
+      {/* Botão de Fechar / Voltar para a Página Inicial (Gestiva — Gestão Comercial) */}
       <Link
         to="/"
         title="Voltar para a página inicial"
@@ -201,7 +202,7 @@ export function LoginPage() {
         <X className="h-5 w-5 sm:h-6 sm:w-6 transition-transform group-hover:rotate-90 duration-200" />
       </Link>
 
-      {/* Elementos visuais de fundo combinando com a identidade visual da ControleSoft */}
+      {/* Elementos visuais de fundo combinando com a identidade visual da Gestiva — Gestão Comercial */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -218,19 +219,15 @@ export function LoginPage() {
             <Link
               to="/apresentacao"
               title="Voltar para a apresentação do sistema"
-              className="group mb-5 inline-block transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+              className="group mb-5 inline-flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
             >
-              <img
-                src="/controlesoft-logo-full.jpg"
-                alt="ControleSoft"
-                className="h-24 w-24 sm:h-28 sm:w-28 rounded-3xl object-cover bg-[#FAF9F6] shadow-xl shadow-black/30 ring-1 ring-white/20 mx-auto"
-              />
+              <BrandLogo size="lg" dark showSubtitle />
             </Link>
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
               Acesse sua conta
             </h1>
-            <p className="mt-2 text-xs sm:text-sm text-slate-400">
-              ControleSoft — Potencialize a administração da sua empresa
+            <p className="mt-2 text-xs sm:text-sm text-slate-300">
+              GESTIVA — GESTÃO COMERCIAL para sua empresa
             </p>
           </header>
 
@@ -424,7 +421,7 @@ export function LoginPage() {
                         Período de Avaliação Gratuita (Trial) Encerrado
                       </h3>
                       <p className="mt-1 text-xs font-semibold text-amber-900 leading-relaxed">
-                        Tempo de teste expirado, renove sua licença via PIX ou contate a ControleSoft
+                        Tempo de teste expirado, renove sua licença via PIX ou contate a Gestiva — Gestão Comercial
                       </p>
                       <p className="mt-0.5 text-xs text-amber-800 leading-relaxed">
                         O período de teste gratuito {expiredOrgName ? `da empresa "${expiredOrgName}"` : 'da sua empresa'} chegou ao fim. Ative seu plano instantaneamente via PIX:
@@ -443,8 +440,8 @@ export function LoginPage() {
                           href="https://wa.me/5531986848490?text=Ol%C3%A1%21%20O%20tempo%20de%20teste%20da%20minha%20empresa%20expirou.%20Gostaria%20de%20renovar%20o%20acesso%20com%20a%20JB%20Software."
                           target="_blank"
                           rel="noreferrer"
-                          title="Falar com a ControleSoft no WhatsApp"
-                          aria-label="Falar com a ControleSoft no WhatsApp"
+                          title="Falar com a Gestiva — Gestão Comercial no WhatsApp"
+                          aria-label="Falar com a Gestiva — Gestão Comercial no WhatsApp"
                           className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 transition-colors shadow-xs"
                         >
                           <WhatsAppIcon className="h-4 w-4" />
@@ -533,7 +530,7 @@ export function LoginPage() {
                 <div className="flex justify-end">
                   <Link
                     to="/forgot-password"
-                    className="text-sm font-medium text-[#2563EB] hover:text-blue-700"
+                    className="text-sm font-medium text-[#2E9E3B] hover:text-blue-700"
                   >
                     Esqueceu a senha?
                   </Link>
@@ -541,7 +538,7 @@ export function LoginPage() {
 
                 <Button
                   type="submit"
-                  className="h-11 w-full rounded-lg bg-[#2563EB] text-sm font-semibold hover:bg-blue-700"
+                  className="h-11 w-full rounded-lg bg-[#2E9E3B] text-sm font-semibold hover:bg-blue-700"
                   isLoading={isLoading}
                 >
                   Entrar
@@ -572,7 +569,7 @@ export function LoginPage() {
         </div>
 
         <footer className="w-full max-w-[600px] py-6 text-center text-xs leading-5 text-slate-400">
-          <span>© 2026 ControleSoft. Todos os direitos reservados.</span>
+          <span>© 2026 GESTIVA — GESTÃO COMERCIAL. Todos os direitos reservados.</span>
           <span className="mx-2 hidden sm:inline">|</span>
           <Link
             to="/politica-de-privacidade?tab=terms"

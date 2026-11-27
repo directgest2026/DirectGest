@@ -1,11 +1,11 @@
 /* sw.js - Service Worker para PWA Offline-First */
-const CACHE_NAME = 'controlesoft-offline-v1';
+const CACHE_NAME = 'gestiva-soft-offline-v4';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/icon-192.png',
-  '/controlesoft-mark.png'
+  '/gestiva-mark.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -549,7 +549,7 @@ export function FeedbackWidget() {
                                 {isOwner ? (
                                   <>
                                     <Headset className="h-3.5 w-3.5" />
-                                    <span>Suporte ControleSoft</span>
+                                    <span>Suporte Gestiva — Gestão Comercial</span>
                                   </>
                                 ) : (
                                   'Você'

@@ -74,7 +74,7 @@ export function ServiceOrderPrintModal({
           {/* Cabeçalho */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b-2 border-gray-900 pb-4 gap-2">
             <div className="flex items-center gap-3">
-              <img src="/controlesoft-mark.png" alt="ControleSoft" className="h-12 w-12 object-contain" />
+              <img src="/gestiva-mark.png" alt="Gestiva — Gestão Comercial" className="h-12 w-12 object-contain" />
               <div>
                 <h1 className="text-lg font-extrabold uppercase tracking-wide text-gray-900">
                   {organizationName || 'Assistência Técnica & Serviços'}
@@ -303,7 +303,7 @@ export function ServiceOrderPrintModal({
             </div>
             <div className="border-t border-gray-100 pt-1 text-[10px] text-gray-500 leading-snug">
               <strong>Autorização de Testes e Tratamento de Dados (LGPD):</strong> O cliente autoriza expressamente a equipe técnica de{' '}
-              <strong>{organizationName || 'Assistência Técnica'}</strong> a realizar os testes necessários no equipamento (incluindo o uso eventual de senha de desbloqueio informada estritamente para diagnóstico funcional). A guarda do bem, os serviços executados e o sigilo das informações do dispositivo são de responsabilidade exclusiva do estabelecimento prestador, eximindo a fornecedora do software de gestão (ControleSoft) de qualquer responsabilidade sobre o manuseio ou conteúdo do aparelho.
+              <strong>{organizationName || 'Assistência Técnica'}</strong> a realizar os testes necessários no equipamento (incluindo o uso eventual de senha de desbloqueio informada estritamente para diagnóstico funcional). A guarda do bem, os serviços executados e o sigilo das informações do dispositivo são de responsabilidade exclusiva do estabelecimento prestador, eximindo a fornecedora do software de gestão (Gestiva — Gestão Comercial) de qualquer responsabilidade sobre o manuseio ou conteúdo do aparelho.
             </div>
           </div>
 

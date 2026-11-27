@@ -717,7 +717,7 @@ export function OrganizationSettingsPage() {
           onClick={() => handleTabChange('general')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
             activeTab === 'general'
-              ? 'bg-white dark:bg-slate-800 text-[var(--theme-primary,#2563eb)] shadow-xs border border-gray-200 dark:border-slate-700'
+              ? 'bg-white dark:bg-slate-800 text-[var(--theme-primary,#2E9E3B)] shadow-xs border border-gray-200 dark:border-slate-700'
               : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
           }`}
         >
@@ -730,7 +730,7 @@ export function OrganizationSettingsPage() {
           onClick={() => handleTabChange('customization')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
             activeTab === 'customization'
-              ? 'bg-white dark:bg-slate-800 text-[var(--theme-primary,#2563eb)] shadow-xs border border-gray-200 dark:border-slate-700'
+              ? 'bg-white dark:bg-slate-800 text-[var(--theme-primary,#2E9E3B)] shadow-xs border border-gray-200 dark:border-slate-700'
               : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
           }`}
         >
@@ -744,7 +744,7 @@ export function OrganizationSettingsPage() {
             onClick={() => handleTabChange('system-invoices')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'system-invoices'
-                ? 'bg-white dark:bg-slate-800 text-[var(--theme-primary,#2563eb)] shadow-xs border border-gray-200 dark:border-slate-700'
+                ? 'bg-white dark:bg-slate-800 text-[var(--theme-primary,#2E9E3B)] shadow-xs border border-gray-200 dark:border-slate-700'
                 : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
             }`}
           >

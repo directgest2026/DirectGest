@@ -2,14 +2,15 @@ User-agent: *
 Allow: /
 Allow: /planos
 Allow: /modulos
-Allow: /politica-de-privacidade
 Allow: /cadastrar-empresa
-Allow: /login
+Allow: /politica-de-privacidade
 
 Disallow: /dashboard
+Disallow: /app
+Disallow: /admin
+Disallow: /login
 Disallow: /cash
 Disallow: /settings
 Disallow: /orcafacil
-Disallow: /admin
 
 Sitemap: https://controlesoft.com/sitemap.xml

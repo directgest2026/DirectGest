@@ -1,7 +1,68 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
+
+/**
+ * Injeta uma estrutura semântica pré-renderizada da landing page dentro de #root no HTML de produção
+ * para garantir leitura imediata pelo Googlebot sem depender de execução de JavaScript ou headless browser na Vercel.
+ */
+function seoPrerenderLandingPlugin(): Plugin {
+  const seoSnapshotHtml = `
+      <main id="seo-prerender" style="max-width:960px;margin:0 auto;padding:24px;color:#0f172a;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
+        <header>
+          <h1>Gestiva — Gestão Comercial: Controle financeiro, estoque e vendas em um único sistema</h1>
+          <p>
+            Gestiva — Gestão Comercial é um ERP em nuvem para pequenas e médias empresas. Gestão gerencial simples, rápida e inteligente com financeiro, caixa, estoque, vendas, dashboard e relatórios estratégicos. Frente de caixa (PDV) rápido,
+            controle de estoque, leitor de código de barras, financeiro, ordens de serviço e emissão fiscal em um único SaaS.
+          </p>
+        </header>
+        <section aria-labelledby="seo-modulos">
+          <h2 id="seo-modulos">Módulos do Sistema Gestiva — Gestão Comercial</h2>
+          <h3>Frente de Caixa (PDV) Ágil e Venda Direta em Segundos</h3>
+          <p>Atenda no balcão sem filas com leitura de código de barras, balança, múltiplos meios de pagamento (PIX, Dinheiro, Cartão) e comprovante térmico ou A4.</p>
+          <h3>Controle de Estoque e Vendas com Importação de NF-e e Margem</h3>
+          <p>Baixa automática no estoque a cada venda, importação de XML de Nota Fiscal, controle de validade, estoque mínimo e cálculo de margem.</p>
+          <h3>Gestão Financeira, Controle de Caixa e Leitor de Boletos PDF</h3>
+          <p>Abertura e fechamento de caixa por operador, sangrias, suprimentos, leitura inteligente de boletos em PDF e fluxo de caixa.</p>
+          <h3>Gestão Financeira e Relatórios Gerenciais, Curva ABC e Equipe</h3>
+          <p>Relatórios de faturamento, lucro estimado, Curva ABC e controle granular de permissões por colaborador.</p>
+        </section>
+        <section aria-labelledby="seo-planos">
+          <h2 id="seo-planos">Planos Mensais com 1 Mês Grátis</h2>
+          <ul>
+            <li>Plano Básico — R$ 99,90/mês</li>
+            <li>Plano Básico + PDV sem NF-e — R$ 129,90/mês</li>
+            <li>Plano Completo sem emissão de NF-e e NFC-e — R$ 159,90/mês</li>
+            <li>Plano Completo com emissão de NF-e e NFC-e — R$ 199,90/mês</li>
+          </ul>
+        </section>
+        <section aria-labelledby="seo-faq">
+          <h2 id="seo-faq">Perguntas Frequentes sobre o Gestiva — Gestão Comercial</h2>
+          <h3>O sistema Gestiva — Gestão Comercial funciona 100% online na nuvem?</h3>
+          <p>Sim. Funciona direto no navegador de computadores, notebooks, tablets e celulares, sem instalação pesada ou servidor local.</p>
+          <h3>O PDV integra com leitor de código de barras, balança e impressora térmica?</h3>
+          <p>Sim. Compatível com leitores USB/sem fio, balanças de checkout e impressoras térmicas (58mm/80mm) ou folha A4.</p>
+          <h3>Como funciona o controle de estoque e a entrada de notas fiscais?</h3>
+          <p>Cada venda dá baixa automática no saldo dos produtos, com suporte a importação de XML de NF-e, estoque mínimo e validade.</p>
+          <h3>Como funciona o teste grátis de 1 mês e os planos mensais para empresas?</h3>
+          <p>Sua empresa recebe 30 dias corridos grátis nos módulos do plano escolhido sem cobrança no primeiro mês.</p>
+          <h3>Posso controlar as permissões de acesso de cada funcionário?</h3>
+          <p>Sim. O administrador define permissões por módulo, sub-função e 3 níveis de acesso no estoque.</p>
+        </section>
+      </main>`
+
+  return {
+    name: 'seo-prerender-landing',
+    apply: 'build',
+    transformIndexHtml(html) {
+      return html.replace(
+        '<div id="root">',
+        `<div id="root">\n${seoSnapshotHtml}`,
+      )
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,6 +73,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    seoPrerenderLandingPlugin(),
   ],
   resolve: {
     alias: {

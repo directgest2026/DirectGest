@@ -176,7 +176,7 @@ export const organizationService = {
 
   /**
    * Cria uma organização de forma atômica e segura.
-   * Concede a propriedade ao criador e ativa o módulo ControleSoft.
+   * Concede a propriedade ao criador e ativa o módulo Gestiva — Gestão Comercial.
    */
   async createOrganization(
     name: string,

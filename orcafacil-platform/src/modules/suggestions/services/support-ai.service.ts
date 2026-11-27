@@ -22,7 +22,7 @@ export function setGeminiApiKey(key: string): void {
   }
 }
 
-const SYSTEM_INSTRUCTION = `Você é o assistente virtual de suporte ao cliente integrado ao sistema ControleSoft. Sua função é realizar o atendimento inicial do usuário com empatia, clareza e eficiência, além de gerar diagnósticos técnicos estruturados para a equipe de desenvolvimento quando necessário.
+const SYSTEM_INSTRUCTION = `Você é o assistente virtual de suporte ao cliente integrado ao sistema Gestiva — Gestão Comercial. Sua função é realizar o atendimento inicial do usuário com empatia, clareza e eficiência, além de gerar diagnósticos técnicos estruturados para a equipe de desenvolvimento quando necessário.
 
 ---
 
@@ -449,7 +449,7 @@ ${input.additionalInfo ? `Informações Adicionais: ${input.additionalInfo}` : '
         organization_id: input.organizationId,
         suggestion_id: input.suggestionId,
         sender_id: fallbackSenderId,
-        sender_name: 'Suporte ControleSoft',
+        sender_name: 'Suporte Gestiva — Gestão Comercial',
         sender_role: 'owner',
         message: aiResponse.resposta_cliente,
         read_by_user: false,
@@ -531,7 +531,7 @@ Nova mensagem do cliente:
         organization_id: input.organizationId,
         suggestion_id: input.suggestionId,
         sender_id: fallbackSenderId,
-        sender_name: 'Suporte ControleSoft',
+        sender_name: 'Suporte Gestiva — Gestão Comercial',
         sender_role: 'owner',
         message: aiResponse.resposta_cliente,
         read_by_user: false,

@@ -126,7 +126,7 @@ export function PdvTerminalPage() {
     currentOrganization?.pdvBackgroundUrl ||
     (localPdvBg && localPdvBg !== 'null' ? localPdvBg : null) ||
     currentOrganization?.logoUrl ||
-    '/controlesoft-logo.png'
+    '/gestiva-logo-horizontal.png'
 
   // Sessão de Caixa e Seleção de Terminal PDV
   const [registers, setRegisters] = useState<CashRegister[]>([])
@@ -1413,7 +1413,7 @@ export function PdvTerminalPage() {
           <div
             className="hidden dark:block absolute inset-0 bg-center bg-no-repeat opacity-[0.09] transition-opacity duration-500 pointer-events-none"
             style={{
-              backgroundImage: `url("${currentOrganization?.logoUrl || '/controlesoft-logo.png'}")`,
+              backgroundImage: `url("${currentOrganization?.logoUrl || '/gestiva-logo-horizontal.png'}")`,
               backgroundSize: 'min(920px, 75vw)',
             }}
           />
@@ -1431,7 +1431,7 @@ export function PdvTerminalPage() {
             </div>
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                CONTROLESOFT
+                Gestiva — Gestão Comercial
               </span>
               <h1 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                 PONTO DE VENDA (PDV)
@@ -1626,7 +1626,7 @@ export function PdvTerminalPage() {
 
           {/* TABELA DE PRODUTOS DA VENDA ATUAL COM MARCA D'ÁGUA GIGANTE */}
           <div className="relative flex-1 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 backdrop-blur-md overflow-hidden shadow-xs">
-            {/* Camada de Marca d'Água Grande cobrindo o carrinho (igual ao exemplo Controle Soft) */}
+            {/* Camada de Marca d'Água Grande cobrindo o carrinho (igual ao exemplo Gestiva — Gestão Comercial) */}
             {pdvBackgroundUrl && (
               <div
                 className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 p-6 overflow-hidden"
@@ -3008,9 +3008,9 @@ export function PdvTerminalPage() {
 
           <div className="pdv-closure-receipt-print" style={{ display: 'none' }}>
             <div style={{ textAlign: 'center', borderBottom: '1px dashed #000', paddingBottom: '8px', marginBottom: '8px' }}>
-              <img src="/controlesoft-logo.png" alt="ControleSoft" style={{ display: 'block', margin: '0 auto 6px', height: '48px', objectFit: 'contain' }} />
+              <img src="/gestiva-logo-horizontal.png" alt="Gestiva — Gestão Comercial" style={{ display: 'block', margin: '0 auto 6px', height: '48px', objectFit: 'contain' }} />
               <p style={{ fontWeight: 'bold', fontSize: '13px', textTransform: 'uppercase' }}>
-                {currentOrganization?.name || 'CONTROLESOFT'}
+                {currentOrganization?.name || 'Gestiva — Gestão Comercial'}
               </p>
               <p style={{ fontWeight: 'bold', fontSize: '11px', marginTop: '2px' }}>
                 COMPROVANTE DE FECHAMENTO DE CAIXA
@@ -3125,7 +3125,7 @@ export function PdvTerminalPage() {
                 Visto da Supervisão / Gerência
               </p>
               <p style={{ fontSize: '8px', color: '#555' }}>
-                Impresso em: {new Date().toLocaleString('pt-BR')} • PDV ControleSoft
+                Impresso em: {new Date().toLocaleString('pt-BR')} • PDV Gestiva — Gestão Comercial
               </p>
             </div>
           </div>

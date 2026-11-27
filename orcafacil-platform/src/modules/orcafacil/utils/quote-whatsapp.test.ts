@@ -42,7 +42,7 @@ describe('quote-whatsapp', () => {
         discount: '0.00',
         total: '100.00',
       },
-      'ControleSoft',
+      'Gestiva — Gestão Comercial',
       'https://jbgestao.com/portal/orcamentos/abc123xyz',
     )
 

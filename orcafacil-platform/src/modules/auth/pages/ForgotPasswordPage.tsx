@@ -1,3 +1,4 @@
+import { BrandLogo } from '@shared/components/BrandLogo'
 import { useEffect, useState, useRef, type SyntheticEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -138,24 +139,10 @@ export function ForgotPasswordPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       {/* CABEÇALHO */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="flex justify-center mb-4">
-          <img
-            src="/controlesoft-logo.png"
-            alt="ControleSoft"
-            className="h-16 w-auto object-contain drop-shadow-sm transition-transform hover:scale-105"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none'
-              const fallback = document.getElementById('forgot-pw-logo-fallback')
-              if (fallback) fallback.style.display = 'inline-block'
-            }}
-          />
-          <span
-            id="forgot-pw-logo-fallback"
-            style={{ display: 'none' }}
-            className="text-2xl font-black text-blue-900 tracking-tight"
-          >
-            Controle<span className="text-blue-600">Soft</span>
-          </span>
+        <div className="flex justify-center mb-5">
+          <div className="rounded-2xl bg-white px-5 py-3 shadow-md ring-1 ring-slate-200/80">
+            <BrandLogo size="lg" showSubtitle />
+          </div>
         </div>
 
         <h1 className="text-2xl font-black text-slate-900 tracking-tight">

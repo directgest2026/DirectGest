@@ -26,10 +26,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        'bg-[var(--theme-primary,#2563eb)] text-[var(--theme-primary-text,#ffffff)] hover:bg-[var(--theme-primary-hover,#1d4ed8)] active:bg-[var(--theme-primary-active,#1e40af)] focus-visible:outline-[var(--theme-primary,#2563eb)] shadow-xs',
+        'bg-[var(--theme-primary,#2E9E3B)] text-[var(--theme-primary-text,#ffffff)] hover:bg-[var(--theme-primary-hover,#1d4ed8)] active:bg-[var(--theme-primary-active,#1e40af)] focus-visible:outline-[var(--theme-primary,#2E9E3B)] shadow-xs',
       secondary: 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-700 focus-visible:outline-gray-400',
       outline:
-        'border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 focus-visible:outline-[var(--theme-primary,#2563eb)]',
+        'border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 focus-visible:outline-[var(--theme-primary,#2E9E3B)]',
       ghost: 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 focus-visible:outline-gray-400',
       danger: 'bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600',
     }

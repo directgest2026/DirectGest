@@ -16,8 +16,8 @@ export function BrandLoadingScreen({
         <div className="absolute inset-0 rounded-full border-2 border-blue-500/20 border-t-blue-600 dark:border-t-blue-400 animate-spin" />
         <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200 dark:ring-slate-700">
           <img
-            src="/controlesoft-mark.png"
-            alt="ControleSoft"
+            src="/gestiva-mark.png"
+            alt="Gestiva — Gestão Comercial"
             className="h-full w-full object-contain"
             loading="eager"
           />

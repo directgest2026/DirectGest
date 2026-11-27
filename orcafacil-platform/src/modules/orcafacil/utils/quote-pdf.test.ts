@@ -36,7 +36,7 @@ describe('quote-pdf', () => {
       ],
     }
 
-    const doc = generateQuotePdf(mockQuote, { organizationName: 'ControleSoft' })
+    const doc = generateQuotePdf(mockQuote, { organizationName: 'Gestiva — Gestão Comercial' })
     expect(doc).toBeDefined()
     expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(1)
   })

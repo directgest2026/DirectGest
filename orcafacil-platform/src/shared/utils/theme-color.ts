@@ -1,5 +1,5 @@
 /**
- * Utilitários para gestão centralizada de temas e cores dinâmicas no sistema ControleSoft.
+ * Utilitários para gestão centralizada de temas e cores dinâmicas no sistema Gestiva — Gestão Comercial.
  */
 
 export interface ThemeColorPreset {
@@ -8,11 +8,12 @@ export interface ThemeColorPreset {
   hex: string
 }
 
-export const DEFAULT_THEME_COLOR = '#2563eb' // Azul padrão original do sistema
+export const DEFAULT_THEME_COLOR = '#2e9e3b' // Verde oficial da marca Gestiva — Gestão Comercial
 
 export const PRESET_THEME_COLORS: ThemeColorPreset[] = [
-  { id: 'blue', name: 'Azul (Padrão)', hex: '#2563eb' },
-  { id: 'green', name: 'Verde', hex: '#16a34a' },
+  { id: 'green', name: 'Verde Gestiva (Padrão)', hex: '#2e9e3b' },
+  { id: 'petrol', name: 'Azul Petróleo Gestiva', hex: '#162c36' },
+  { id: 'blue', name: 'Azul', hex: '#2563eb' },
   { id: 'teal', name: 'Verde-água', hex: '#0d9488' },
   { id: 'violet', name: 'Roxo', hex: '#7c3aed' },
   { id: 'purple', name: 'Violeta', hex: '#9333ea' },

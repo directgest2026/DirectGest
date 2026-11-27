@@ -3,25 +3,40 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Paleta oficial Gestiva — Gestão Comercial: verde de crescimento e azul-petróleo escuro */
+@theme {
+  --color-blue-50: #ecfdf0;
+  --color-blue-100: #d1fae0;
+  --color-blue-200: #a7f3c4;
+  --color-blue-300: #6ee79f;
+  --color-blue-400: #45b636;
+  --color-blue-500: #2e9e3b;
+  --color-blue-600: #2e9e3b;
+  --color-blue-700: #23812e;
+  --color-blue-800: #1e3a47;
+  --color-blue-900: #162c36;
+  --color-blue-950: #0f2028;
+}
+
 /* Variáveis de design do sistema */
 @layer base {
   :root {
-    --color-brand-50: oklch(97% 0.02 250);
-    --color-brand-100: oklch(93% 0.05 250);
-    --color-brand-500: oklch(55% 0.18 250);
-    --color-brand-600: oklch(48% 0.18 250);
-    --color-brand-700: oklch(40% 0.18 250);
+    --color-brand-50: oklch(97% 0.02 150);
+    --color-brand-100: oklch(93% 0.05 150);
+    --color-brand-500: oklch(58% 0.16 145);
+    --color-brand-600: oklch(50% 0.16 145);
+    --color-brand-700: oklch(42% 0.14 145);
 
-    /* Tokens centralizados do tema visual do ControleSoft */
-    --theme-primary: #2563eb;
-    --theme-primary-hover: #1d4ed8;
-    --theme-primary-active: #1e40af;
-    --theme-primary-light: #eff6ff;
-    --theme-primary-subtle: #e6f1fa;
-    --theme-primary-border: #bfdbfe;
+    /* Tokens centralizados do tema visual da Gestiva — Gestão Comercial */
+    --theme-primary: #2e9e3b;
+    --theme-primary-hover: #23812e;
+    --theme-primary-active: #162c36;
+    --theme-primary-light: #ecfdf0;
+    --theme-primary-subtle: #e6f7ea;
+    --theme-primary-border: #bbf7d0;
     --theme-primary-text: #ffffff;
-    --theme-primary-dark-bg: rgba(30, 58, 138, 0.25);
-    --theme-primary-dark-text: #93c5fd;
+    --theme-primary-dark-bg: rgba(22, 44, 54, 0.45);
+    --theme-primary-dark-text: #86efac;
   }
 
   * {

@@ -19,10 +19,10 @@ describe('theme-color utilities', () => {
     document.documentElement.removeAttribute('style')
   })
 
-  it('contains expected presets including default blue, green, teal, purple, etc.', () => {
+  it('contains expected presets including default green, petrol, blue, teal, purple, etc.', () => {
     expect(PRESET_THEME_COLORS.length).toBeGreaterThanOrEqual(11)
-    const bluePreset = PRESET_THEME_COLORS.find((p) => p.id === 'blue')
-    expect(bluePreset?.hex).toBe(DEFAULT_THEME_COLOR)
+    const defaultPreset = PRESET_THEME_COLORS.find((p) => p.id === 'green')
+    expect(defaultPreset?.hex).toBe(DEFAULT_THEME_COLOR)
   })
 
   it('normalizes hex colors correctly', () => {

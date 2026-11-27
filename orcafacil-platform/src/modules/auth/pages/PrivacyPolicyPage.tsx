@@ -67,7 +67,7 @@ export function PrivacyPolicyPage() {
             </Button>
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E9E3B] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Voltar ao Login
@@ -136,7 +136,7 @@ export function PrivacyPolicyPage() {
                   Operadora e Controladora do SaaS:
                 </span>
                 <strong className="text-white text-sm print:text-slate-900">
-                  ControleSoft / JB Gestão (doravante &ldquo;Plataforma&rdquo;)
+                  Gestiva — Gestão Comercial (doravante &ldquo;Plataforma&rdquo;)
                 </strong>
               </div>
             </div>
@@ -175,7 +175,7 @@ export function PrivacyPolicyPage() {
                 </h2>
               </div>
               <p className="text-sm leading-relaxed text-slate-600">
-                A <strong>ControleSoft / JB Gestão</strong> respeita a privacidade de seus usuários e
+                A <strong>Gestiva — Gestão Comercial</strong> respeita a privacidade de seus usuários e
                 adota as melhores práticas de segurança da informação em conformidade com a Lei Geral
                 de Proteção de Dados (LGPD) e o Marco Civil da Internet.
               </p>
@@ -203,7 +203,7 @@ export function PrivacyPolicyPage() {
                     finais, fornecedores, histórico de vendas, fiado, orçamentos, ordens de serviço e
                     senhas de dispositivos), a{' '}
                     <strong>Empresa Contratante é a única e exclusiva Controladora</strong>, e a{' '}
-                    <strong>ControleSoft atua estritamente como Operadora</strong>, realizando o
+                    <strong>Gestiva — Gestão Comercial atua estritamente como Operadora</strong>, realizando o
                     armazenamento técnico e processamento por meio de arquitetura multi-tenant com
                     isolamento lógico de dados (<em>Row-Level Security</em>), agindo unicamente sob as
                     instruções da Empresa Contratante.
@@ -485,7 +485,7 @@ export function PrivacyPolicyPage() {
                 <strong>Nota sobre Clientes Finais:</strong> Como a Empresa Contratante é a
                 Controladora dos dados de seus clientes finais inseridos no sistema, eventuais
                 solicitações de titulares (consumidores) referentes a esses dados devem ser
-                direcionadas diretamente à Empresa Contratante. A ControleSoft atuará como Operadora
+                direcionadas diretamente à Empresa Contratante. A Gestiva — Gestão Comercial atuará como Operadora
                 prestando suporte técnico para viabilizar o atendimento ao pedido (ex.: exportação ou
                 exclusão pontual pelo painel).
               </div>
@@ -514,7 +514,7 @@ export function PrivacyPolicyPage() {
               <p className="text-xs sm:text-sm text-amber-900 leading-relaxed">
                 Estes Termos e Condições de Uso (&ldquo;Termos&rdquo;) constituem um contrato
                 legalmente vinculante entre você (o &ldquo;Cliente&rdquo; / &ldquo;Assinante&rdquo;)
-                e a <strong>ControleSoft / JB Gestão</strong>, operadora da plataforma. Ao criar uma
+                e a <strong>Gestiva — Gestão Comercial</strong>, operadora da plataforma. Ao criar uma
                 conta, contratar um plano, iniciar um período de teste (<em>Trial</em>) ou utilizar
                 o Serviço de qualquer forma, você declara ter lido, compreendido e aceito
                 integralmente todas as disposições aqui previstas.
@@ -535,12 +535,12 @@ export function PrivacyPolicyPage() {
                 <ul className="space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
                   <li>
                     • <strong>Plataforma / Serviço:</strong> O sistema de ponto de venda (PDV) e
-                    gestão comercial ControleSoft / JB Gestão, ofertado em nuvem no modelo de{' '}
+                    gestão comercial Gestiva — Gestão Comercial, ofertado em nuvem no modelo de{' '}
                     <em>Software as a Service</em> (SaaS), estruturado em arquitetura multi-tenant
                     com isolamento lógico de dados.
                   </li>
                   <li>
-                    • <strong>Empresa / Nós:</strong> ControleSoft / JB Gestão, desenvolvedora e
+                    • <strong>Empresa / Nós:</strong> Gestiva — Gestão Comercial, desenvolvedora e
                     operadora da Plataforma.
                   </li>
                   <li>
@@ -744,7 +744,7 @@ export function PrivacyPolicyPage() {
                   </h2>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     A Plataforma, suas marcas, layouts, interfaces, códigos-fonte, algoritmos e
-                    documentações são de propriedade exclusiva da ControleSoft / JB Gestão. A
+                    documentações são de propriedade exclusiva da Gestiva — Gestão Comercial. A
                     contratação concede ao Cliente uma licença de uso temporária, limitada,
                     revogável, não exclusiva e intransferível, sendo terminantemente proibida a
                     comercialização ou sublicenciamento do software.
@@ -759,7 +759,7 @@ export function PrivacyPolicyPage() {
                     O tratamento de dados pessoais rege-se pela nossa Política de Privacidade. Para
                     os fins da Lei nº 13.709/2018 (LGPD): o Cliente atua como{' '}
                     <strong>Controlador</strong> dos dados de seus clientes finais, fornecedores e
-                    colaboradores inseridos na Plataforma; a ControleSoft atua como{' '}
+                    colaboradores inseridos na Plataforma; a Gestiva — Gestão Comercial atua como{' '}
                     <strong>Operadora</strong> da infraestrutura tecnológica, mantendo isolamento
                     lógico por <em>Row-Level Security</em>.
                   </p>
@@ -862,7 +862,7 @@ export function PrivacyPolicyPage() {
 
         {/* Rodapé da página */}
         <footer className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200 pt-6 pb-10 text-xs text-slate-500 print:hidden">
-          <span>© 2026 ControleSoft / JB Gestão. Todos os direitos reservados.</span>
+          <span>© 2026 Gestiva — Gestão Comercial. Todos os direitos reservados.</span>
           <div className="flex items-center gap-4">
             <button
               type="button"
