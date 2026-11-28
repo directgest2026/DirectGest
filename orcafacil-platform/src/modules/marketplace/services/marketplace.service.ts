@@ -21,6 +21,34 @@ import type {
 } from '../types/marketplace'
 
 const MARKETPLACE_CUSTOMIZATION_STORAGE_PREFIX = 'jb_marketplace_customization_'
+const MP_CONFIG_STORAGE_PREFIX = 'jb_org_mp_settings_'
+
+function getCachedMpPaymentStatus(orgId?: string | null): {
+  onlinePaymentEnabled: boolean
+  mercadoPagoPublicKey: string
+} {
+  if (!orgId || typeof window === 'undefined') {
+    return { onlinePaymentEnabled: false, mercadoPagoPublicKey: '' }
+  }
+  try {
+    const raw = window.localStorage.getItem(`${MP_CONFIG_STORAGE_PREFIX}${orgId}`)
+    if (!raw) return { onlinePaymentEnabled: false, mercadoPagoPublicKey: '' }
+    const parsed = JSON.parse(raw) as {
+      accessToken?: string
+      publicKey?: string
+      isActive?: boolean
+    }
+    const enabled = Boolean(
+      parsed.isActive && parsed.accessToken && parsed.accessToken.trim().length > 10,
+    )
+    return {
+      onlinePaymentEnabled: enabled,
+      mercadoPagoPublicKey: parsed.publicKey || '',
+    }
+  } catch {
+    return { onlinePaymentEnabled: false, mercadoPagoPublicKey: '' }
+  }
+}
 
 function getCachedStoreCustomization(orgId?: string | null): MarketplaceStoreCustomization | null {
   if (!orgId || typeof window === 'undefined') return null
@@ -113,11 +141,14 @@ export const marketplaceService = {
               : localCache || {}
 
         const normalizedCustomization = normalizeStoreCustomization(rawCustomization, orgData.logoUrl)
+        const cachedMp = getCachedMpPaymentStatus(orgData.id)
 
         return {
           success: true,
           data: {
             ...orgData,
+            onlinePaymentEnabled: Boolean(orgData.onlinePaymentEnabled || cachedMp.onlinePaymentEnabled),
+            mercadoPagoPublicKey: orgData.mercadoPagoPublicKey || cachedMp.mercadoPagoPublicKey,
             logoUrl: normalizedCustomization.logoUrl ?? orgData.logoUrl ?? null,
             customization: normalizedCustomization,
           },
@@ -166,6 +197,8 @@ export const marketplaceService = {
         (data as any).logo_url ?? (data as any).pdv_background_url ?? null,
       )
 
+      const cachedMp = getCachedMpPaymentStatus(data.id)
+
       return {
         success: true,
         data: {
@@ -173,7 +206,8 @@ export const marketplaceService = {
           name: data.name,
           slug: data.slug,
           logoUrl: mergedCustomization.logoUrl ?? (data as any).logo_url ?? null,
-          onlinePaymentEnabled: false,
+          onlinePaymentEnabled: cachedMp.onlinePaymentEnabled,
+          mercadoPagoPublicKey: cachedMp.mercadoPagoPublicKey,
           customization: mergedCustomization,
         },
       }

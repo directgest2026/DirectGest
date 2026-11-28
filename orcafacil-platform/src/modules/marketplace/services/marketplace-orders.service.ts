@@ -15,6 +15,49 @@ import type {
   OrganizationMercadoPagoConfig,
 } from '../types/marketplace'
 
+const MP_CONFIG_STORAGE_PREFIX = 'jb_org_mp_settings_'
+
+interface LocalStoredMpConfig {
+  accessToken: string
+  publicKey: string
+  webhookSecret: string
+  accountId: string
+  accountName: string
+  accountEmail: string
+  isSandbox: boolean
+  notificationUrl: string
+  isActive: boolean
+  connectionVerified: boolean
+  lastTestedAt: string | null
+  updatedAt: string
+}
+
+function getLocalMpConfig(orgId: string): LocalStoredMpConfig | null {
+  if (!orgId || typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(`${MP_CONFIG_STORAGE_PREFIX}${orgId}`)
+    if (!raw) return null
+    return JSON.parse(raw) as LocalStoredMpConfig
+  } catch {
+    return null
+  }
+}
+
+function setLocalMpConfig(orgId: string, cfg: LocalStoredMpConfig): void {
+  if (!orgId || typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(`${MP_CONFIG_STORAGE_PREFIX}${orgId}`, JSON.stringify(cfg))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function maskAccessToken(token?: string | null): string {
+  const clean = (token || '').trim()
+  if (clean.length <= 10) return ''
+  return `${clean.slice(0, 12)}••••••••••••••••${clean.slice(-6)}`
+}
+
 function getApiBaseUrl(): string {
   if (
     typeof window !== 'undefined' &&
@@ -594,48 +637,133 @@ export const marketplaceOrdersService = {
   async getOrganizationMercadoPagoConfig(
     organizationId: UUID,
   ): Promise<ServiceResult<OrganizationMercadoPagoConfig>> {
+    const defaultWebhook = 'https://controlesoft.vercel.app/api/mercadopago/marketplace-webhook'
     try {
+      const localCfg = getLocalMpConfig(organizationId)
+
       const { data, error } = await supabase.rpc('org_get_marketplace_mp_settings', {
         p_org_id: organizationId,
       })
 
-      if (error || !data) {
+      let logsCount = 0
+      let lastWebhookAt: string | null = null
+      try {
+        const { count, data: latestLog } = await supabase
+          .from('marketplace_webhook_logs')
+          .select('created_at', { count: 'exact' })
+          .eq('organization_id', organizationId)
+          .order('created_at', { ascending: false })
+          .limit(1)
+        logsCount = count ?? 0
+        lastWebhookAt = latestLog?.[0]?.created_at ?? null
+      } catch {
+        // Tabela marketplace_webhook_logs pode ainda não existir no schema cache
+      }
+
+      if (!error && data) {
+        const raw = data as any
         return {
-          success: false,
-          error: error?.message || 'Não foi possível carregar as configurações do Mercado Pago.',
+          success: true,
+          data: {
+            id: raw.id,
+            organizationId: raw.organizationId || organizationId,
+            hasAccessToken: Boolean(raw.hasAccessToken),
+            maskedAccessToken: raw.maskedAccessToken || '',
+            publicKey: raw.publicKey || '',
+            hasWebhookSecret: Boolean(raw.hasWebhookSecret),
+            accountId: raw.accountId || '',
+            accountName: raw.accountName || '',
+            accountEmail: raw.accountEmail || '',
+            isSandbox: Boolean(raw.isSandbox),
+            notificationUrl: raw.notificationUrl || defaultWebhook,
+            isActive: Boolean(raw.isActive),
+            connectionVerified: Boolean(raw.connectionVerified),
+            lastTestedAt: raw.lastTestedAt || null,
+            updatedAt: raw.updatedAt,
+            webhookLogsCount: logsCount,
+            lastWebhookAt,
+          },
         }
       }
 
-      const raw = data as any
-
-      const { count: logsCount, data: latestLog } = await supabase
-        .from('marketplace_webhook_logs')
-        .select('created_at', { count: 'exact' })
+      // Fallback 1: consulta direta na tabela organization_mercadopago_settings
+      const { data: rowData, error: rowErr } = await supabase
+        .from('organization_mercadopago_settings')
+        .select('*')
         .eq('organization_id', organizationId)
-        .order('created_at', { ascending: false })
-        .limit(1)
+        .maybeSingle()
+
+      if (!rowErr && rowData) {
+        const row = rowData as any
+        const hasToken = Boolean(row.access_token && String(row.access_token).trim().length > 10)
+        return {
+          success: true,
+          data: {
+            id: row.id,
+            organizationId: row.organization_id || organizationId,
+            hasAccessToken: hasToken,
+            maskedAccessToken: hasToken ? maskAccessToken(row.access_token) : '',
+            publicKey: row.public_key || '',
+            hasWebhookSecret: Boolean(row.webhook_secret && String(row.webhook_secret).trim().length > 0),
+            accountId: row.account_id || '',
+            accountName: row.account_name || '',
+            accountEmail: row.account_email || '',
+            isSandbox: Boolean(row.is_sandbox),
+            notificationUrl: row.notification_url || defaultWebhook,
+            isActive: Boolean(row.is_active),
+            connectionVerified: Boolean(row.connection_verified),
+            lastTestedAt: row.last_tested_at || null,
+            updatedAt: row.updated_at,
+            webhookLogsCount: logsCount,
+            lastWebhookAt,
+          },
+        }
+      }
+
+      // Fallback 2: configuração salva localmente enquanto a migration SQL não foi aplicada no banco
+      if (localCfg) {
+        const hasToken = Boolean(localCfg.accessToken && localCfg.accessToken.trim().length > 10)
+        return {
+          success: true,
+          data: {
+            organizationId,
+            hasAccessToken: hasToken,
+            maskedAccessToken: hasToken ? maskAccessToken(localCfg.accessToken) : '',
+            publicKey: localCfg.publicKey || '',
+            hasWebhookSecret: Boolean(localCfg.webhookSecret && localCfg.webhookSecret.trim().length > 0),
+            accountId: localCfg.accountId || '',
+            accountName: localCfg.accountName || '',
+            accountEmail: localCfg.accountEmail || '',
+            isSandbox: Boolean(localCfg.isSandbox),
+            notificationUrl: localCfg.notificationUrl || defaultWebhook,
+            isActive: Boolean(localCfg.isActive),
+            connectionVerified: Boolean(localCfg.connectionVerified),
+            lastTestedAt: localCfg.lastTestedAt || null,
+            updatedAt: localCfg.updatedAt,
+            webhookLogsCount: logsCount,
+            lastWebhookAt,
+          },
+        }
+      }
 
       return {
         success: true,
         data: {
-          id: raw.id,
-          organizationId: raw.organizationId || organizationId,
-          hasAccessToken: Boolean(raw.hasAccessToken),
-          maskedAccessToken: raw.maskedAccessToken || '',
-          publicKey: raw.publicKey || '',
-          hasWebhookSecret: Boolean(raw.hasWebhookSecret),
-          accountId: raw.accountId || '',
-          accountName: raw.accountName || '',
-          accountEmail: raw.accountEmail || '',
-          isSandbox: Boolean(raw.isSandbox),
-          notificationUrl:
-            raw.notificationUrl || 'https://controlesoft.vercel.app/api/mercadopago/marketplace-webhook',
-          isActive: Boolean(raw.isActive),
-          connectionVerified: Boolean(raw.connectionVerified),
-          lastTestedAt: raw.lastTestedAt || null,
-          updatedAt: raw.updatedAt,
-          webhookLogsCount: logsCount ?? 0,
-          lastWebhookAt: latestLog?.[0]?.created_at ?? null,
+          organizationId,
+          hasAccessToken: false,
+          maskedAccessToken: '',
+          publicKey: '',
+          hasWebhookSecret: false,
+          accountId: '',
+          accountName: '',
+          accountEmail: '',
+          isSandbox: false,
+          notificationUrl: defaultWebhook,
+          isActive: false,
+          connectionVerified: false,
+          lastTestedAt: null,
+          webhookLogsCount: 0,
+          lastWebhookAt: null,
         },
       }
     } catch (err: any) {
@@ -660,7 +788,36 @@ export const marketplaceOrdersService = {
     isActive: boolean
     connectionVerified?: boolean
   }): Promise<ServiceResult<OrganizationMercadoPagoConfig>> {
+    const defaultWebhook = 'https://controlesoft.vercel.app/api/mercadopago/marketplace-webhook'
     try {
+      const existingLocal = getLocalMpConfig(params.organizationId)
+      const cleanToken =
+        params.accessToken && params.accessToken.trim() && !params.accessToken.includes('•')
+          ? params.accessToken.trim()
+          : existingLocal?.accessToken || ''
+      const cleanSecret =
+        params.webhookSecret && params.webhookSecret.trim() && !params.webhookSecret.includes('•')
+          ? params.webhookSecret.trim()
+          : existingLocal?.webhookSecret || ''
+      const nowIso = new Date().toISOString()
+
+      const nextLocal: LocalStoredMpConfig = {
+        accessToken: cleanToken,
+        publicKey: params.publicKey.trim(),
+        webhookSecret: cleanSecret,
+        accountId: params.accountId?.trim() || existingLocal?.accountId || '',
+        accountName: params.accountName?.trim() || existingLocal?.accountName || '',
+        accountEmail: params.accountEmail?.trim() || existingLocal?.accountEmail || '',
+        isSandbox: Boolean(params.isSandbox),
+        notificationUrl: params.notificationUrl.trim() || defaultWebhook,
+        isActive: cleanToken.length > 10 ? Boolean(params.isActive) : Boolean(params.isActive),
+        connectionVerified: Boolean(params.connectionVerified),
+        lastTestedAt: params.connectionVerified ? nowIso : existingLocal?.lastTestedAt || null,
+        updatedAt: nowIso,
+      }
+      setLocalMpConfig(params.organizationId, nextLocal)
+
+      // 1. Tenta salvar via RPC oficial org_save_marketplace_mp_settings
       const { data, error } = await supabase.rpc('org_save_marketplace_mp_settings', {
         p_org_id: params.organizationId,
         p_access_token: params.accessToken ?? null,
@@ -670,18 +827,74 @@ export const marketplaceOrdersService = {
         p_account_name: params.accountName?.trim() || '',
         p_account_email: params.accountEmail?.trim() || '',
         p_is_sandbox: params.isSandbox,
-        p_notification_url:
-          params.notificationUrl.trim() ||
-          'https://controlesoft.vercel.app/api/mercadopago/marketplace-webhook',
+        p_notification_url: params.notificationUrl.trim() || defaultWebhook,
         p_is_active: params.isActive,
         p_connection_verified: Boolean(params.connectionVerified),
       })
 
-      if (error || !data) {
-        return {
-          success: false,
-          error: error?.message || 'Não foi possível salvar as configurações do Mercado Pago.',
-        }
+      if (!error && data) {
+        void emitAuditLog({
+          empresaId: params.organizationId,
+          modulo: 'CONFIGURACOES',
+          acao: 'EDICAO',
+          descricao: 'Atualizou as credenciais da Integração Mercado Pago • Marketplace',
+          entidade: 'organization_mercadopago_settings',
+          entidadeId: params.organizationId,
+        })
+
+        return this.getOrganizationMercadoPagoConfig(params.organizationId)
+      }
+
+      // 2. Fallback direto na tabela organization_mercadopago_settings caso a RPC não esteja no schema cache
+      const { data: existingRow } = await supabase
+        .from('organization_mercadopago_settings')
+        .select('*')
+        .eq('organization_id', params.organizationId)
+        .maybeSingle()
+
+      const finalDbToken =
+        params.accessToken && params.accessToken.trim() && !params.accessToken.includes('•')
+          ? params.accessToken.trim()
+          : (existingRow as any)?.access_token || cleanToken
+
+      const finalDbSecret =
+        params.webhookSecret && params.webhookSecret.trim() && !params.webhookSecret.includes('•')
+          ? params.webhookSecret.trim()
+          : (existingRow as any)?.webhook_secret || cleanSecret
+
+      if (existingRow) {
+        await supabase
+          .from('organization_mercadopago_settings')
+          .update({
+            access_token: finalDbToken,
+            public_key: params.publicKey.trim(),
+            webhook_secret: finalDbSecret,
+            account_id: params.accountId?.trim() || (existingRow as any).account_id || '',
+            account_name: params.accountName?.trim() || (existingRow as any).account_name || '',
+            account_email: params.accountEmail?.trim() || (existingRow as any).account_email || '',
+            is_sandbox: Boolean(params.isSandbox),
+            notification_url: params.notificationUrl.trim() || defaultWebhook,
+            is_active: Boolean(params.isActive),
+            connection_verified: Boolean(params.connectionVerified),
+            last_tested_at: params.connectionVerified ? nowIso : (existingRow as any).last_tested_at,
+            updated_at: nowIso,
+          })
+          .eq('organization_id', params.organizationId)
+      } else {
+        await supabase.from('organization_mercadopago_settings').insert({
+          organization_id: params.organizationId,
+          access_token: finalDbToken,
+          public_key: params.publicKey.trim(),
+          webhook_secret: finalDbSecret,
+          account_id: params.accountId?.trim() || '',
+          account_name: params.accountName?.trim() || '',
+          account_email: params.accountEmail?.trim() || '',
+          is_sandbox: Boolean(params.isSandbox),
+          notification_url: params.notificationUrl.trim() || defaultWebhook,
+          is_active: Boolean(params.isActive),
+          connection_verified: Boolean(params.connectionVerified),
+          last_tested_at: params.connectionVerified ? nowIso : null,
+        })
       }
 
       void emitAuditLog({
@@ -722,8 +935,11 @@ export const marketplaceOrdersService = {
   }> {
     try {
       const apiBase = getApiBaseUrl()
+      const localCfg = getLocalMpConfig(params.organizationId)
       const cleanToken =
-        params.accessToken && !params.accessToken.includes('•') ? params.accessToken.trim() : undefined
+        params.accessToken && !params.accessToken.includes('•')
+          ? params.accessToken.trim()
+          : localCfg?.accessToken || undefined
 
       const response = await fetch(`${apiBase}/api/mercadopago/test-connection`, {
         method: 'POST',
