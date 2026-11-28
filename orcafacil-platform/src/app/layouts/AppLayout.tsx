@@ -40,6 +40,7 @@ import {
   ShieldCheck,
   Home,
   AlertTriangle,
+  Store,
 } from 'lucide-react'
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -414,6 +415,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const canAccessServiceOrders = canAccessDashboardModule('MOD-10')
   const canAccessMigration = canAccessDashboardModule('MOD-11')
   const canAccessAgenda = canAccessDashboardModule('MOD-12')
+  const canAccessMarketplace = canAccessDashboardModule('MOD-13')
 
   interface ModularNavItemDef {
     id: string
@@ -488,6 +490,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
       label: 'Estoque',
       icon: <Package className="w-4 h-4" />,
       visible: hasOrcafacil && canAccessInventory,
+    },
+    {
+      id: 'marketplace',
+      to: '/orcafacil/marketplace',
+      label: 'Marketplace',
+      icon: <Store className="w-4 h-4" />,
+      visible: hasOrcafacil && canAccessMarketplace,
     },
     {
       id: 'reports',

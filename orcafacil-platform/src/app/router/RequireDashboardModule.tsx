@@ -43,7 +43,9 @@ export function RequireDashboardModule({
                   ? '/services'
                   : moduleCode === 'MOD-10'
                     ? '/service-orders'
-                    : '/'
+                    : moduleCode === 'MOD-13'
+                      ? '/orcafacil/marketplace'
+                      : '/'
     return <Navigate to={fallbackPath} replace />
   }
 

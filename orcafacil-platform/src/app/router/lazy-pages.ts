@@ -56,6 +56,26 @@ export const CustomerQuotesPortalPage = lazy(() =>
     default: module.CustomerQuotesPortalPage,
   })),
 )
+export const MarketplacePage = lazy(() =>
+  import('@modules/marketplace/pages/MarketplacePage').then((module) => ({
+    default: module.MarketplacePage,
+  })),
+)
+export const MarketplaceAdminPage = lazy(() =>
+  import('@modules/marketplace/pages/MarketplaceAdminPage').then((module) => ({
+    default: module.MarketplaceAdminPage,
+  })),
+)
+export const MarketplaceCheckoutPage = lazy(() =>
+  import('@modules/marketplace/pages/MarketplaceCheckoutPage').then((module) => ({
+    default: module.MarketplaceCheckoutPage,
+  })),
+)
+export const MarketplaceCustomerOrdersPage = lazy(() =>
+  import('@modules/marketplace/pages/MarketplaceCustomerOrdersPage').then((module) => ({
+    default: module.MarketplaceCustomerOrdersPage,
+  })),
+)
 export const CustomersHomePage = lazy(() =>
   import('@modules/customers/pages/CustomersHomePage').then((module) => ({
     default: module.CustomersHomePage,

@@ -101,6 +101,24 @@ export const MODULE_DEPENDENCY_RULES: ModuleDependencyRule[] = [
       },
     ],
   },
+  {
+    targetModule: 'MOD-13',
+    targetName: 'Marketplace',
+    requires: [
+      {
+        code: 'MOD-02',
+        name: 'Estoque',
+        reason: 'O módulo Marketplace necessita de Estoque para exibir os produtos disponíveis na loja virtual e controlar reservas e baixas.',
+        strict: true,
+      },
+      {
+        code: 'MOD-03',
+        name: 'Clientes',
+        reason: 'Recomendado para identificação e histórico dos compradores da loja virtual.',
+        strict: false,
+      },
+    ],
+  },
 ]
 
 export interface DependencyValidationResult {

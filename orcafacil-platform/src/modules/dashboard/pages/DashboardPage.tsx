@@ -20,6 +20,7 @@ import {
   WalletCards,
   Wrench,
   ShieldCheck,
+  Store,
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '@modules/auth/context/AuthContext'
@@ -52,6 +53,7 @@ const MODULES_ORDER_STORAGE_KEY = 'jb_dashboard_modules_order'
 const DEFAULT_MODULE_IDS = [
   'MOD-01',
   'MOD-02',
+  'MOD-13',
   'MOD-03',
   'MOD-04',
   'MOD-DEV-SETTINGS',
@@ -198,6 +200,18 @@ export function DashboardPage() {
         isAvailable: hasOrcafacil,
         accessModule: 'MOD-02',
         path: '/orcafacil/inventory',
+      },
+      {
+        id: 'MOD-13',
+        title: 'Marketplace',
+        description:
+          'Gerencie pedidos recebidos pela loja virtual, pagamentos online via Mercado Pago (Pix e Boleto), separação e entregas.',
+        action: 'Gerenciar Marketplace',
+        icon: Store,
+        iconStyle: 'bg-purple-50 text-purple-700',
+        isAvailable: hasOrcafacil,
+        accessModule: 'MOD-13',
+        path: '/orcafacil/marketplace',
       },
       {
         id: 'MOD-03',

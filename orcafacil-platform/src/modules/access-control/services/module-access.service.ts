@@ -49,6 +49,11 @@ export const DASHBOARD_MODULES: {
     name: 'Migração',
     description: 'Importação e migração em massa de dados via planilhas Excel e CSV.',
   },
+  {
+    code: 'MOD-13',
+    name: 'Marketplace',
+    description: 'Loja virtual integrada ao estoque, pedidos online e pagamentos via Mercado Pago.',
+  },
 ]
 
 /** Catálogo estático e documentado dos módulos da plataforma */

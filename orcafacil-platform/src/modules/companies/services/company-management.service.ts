@@ -333,6 +333,32 @@ export const ALL_PLATFORM_DASHBOARD_MODULES: PlatformDashboardModule[] = [
       },
     ],
   },
+  {
+    code: 'MOD-13',
+    name: 'Marketplace',
+    description: 'Loja virtual integrada ao estoque, pedidos online e pagamentos via Mercado Pago',
+    path: '/orcafacil/marketplace',
+    subFeatures: [
+      {
+        code: 'MOD-13_STORE',
+        name: 'Loja Virtual Pública',
+        description: 'Habilita a vitrine online, carrinho de compras e publicação de produtos na loja',
+        path: '/marketplace',
+      },
+      {
+        code: 'MOD-13_ORDERS',
+        name: 'Gestão de Pedidos do Marketplace',
+        description: 'Habilita o painel administrativo de pedidos, separação, envio e relatórios da loja',
+        path: '/orcafacil/marketplace',
+      },
+      {
+        code: 'MOD-13_MERCADOPAGO',
+        name: 'Integração Mercado Pago (Pix e Boleto)',
+        description: 'Habilita o checkout online com recebimento direto via Pix e Boleto na conta da empresa',
+        path: '/settings/organization?tab=marketplace',
+      },
+    ],
+  },
 ]
 
 /** Retorna todos os códigos da plataforma (módulos e sub-recursos) */

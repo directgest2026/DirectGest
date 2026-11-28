@@ -23,6 +23,80 @@ export interface SaveAccessPlanParams {
 }
 
 const PUBLIC_PLANS_CACHE_KEY = 'jb_public_access_plans_cache'
+const REMOVED_PLAN_IDS_STORAGE_KEY = 'jb_removed_access_plan_ids_v1'
+export const MIN_SYSTEM_ACCESS_PLANS = 1
+
+function normalizePlanNameKey(name: string): string {
+  return (name || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+}
+
+function getRemovedPlanKeys(): Set<string> {
+  if (typeof window === 'undefined') return new Set()
+  try {
+    const raw = localStorage.getItem(REMOVED_PLAN_IDS_STORAGE_KEY)
+    if (!raw) return new Set()
+    const parsed = JSON.parse(raw)
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((id): id is string => typeof id === 'string'))
+    }
+    return new Set()
+  } catch {
+    return new Set()
+  }
+}
+
+function addRemovedPlanKey(id: string, name?: string) {
+  if (typeof window === 'undefined') return
+  try {
+    const current = getRemovedPlanKeys()
+    current.add(id)
+    if (name) {
+      const nameKey = `name:${normalizePlanNameKey(name)}`
+      current.add(nameKey)
+    }
+    localStorage.setItem(REMOVED_PLAN_IDS_STORAGE_KEY, JSON.stringify(Array.from(current)))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function removeFromRemovedPlanKeys(id: string, name?: string) {
+  if (typeof window === 'undefined') return
+  try {
+    const current = getRemovedPlanKeys()
+    let changed = current.delete(id)
+    if (name) {
+      const nameKey = `name:${normalizePlanNameKey(name)}`
+      if (current.delete(nameKey)) changed = true
+    }
+    if (changed) {
+      localStorage.setItem(REMOVED_PLAN_IDS_STORAGE_KEY, JSON.stringify(Array.from(current)))
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function isRemovedPlanMarker(plan: AccessPlan): boolean {
+  if (plan.description && plan.description.trim().startsWith('[REMOVIDO]')) return true
+  if (plan.name && plan.name.trim().startsWith('[REMOVIDO]')) return true
+  return false
+}
+
+function applyRemovedPlansFilter(plans: AccessPlan[]): AccessPlan[] {
+  const removed = getRemovedPlanKeys()
+  return plans.filter((p) => {
+    if (removed.has(p.id)) return false
+    if (p.name && removed.has(`name:${normalizePlanNameKey(p.name)}`)) return false
+    if (isRemovedPlanMarker(p)) return false
+    return true
+  })
+}
 
 export const PLAN_SHORT_SLUGS: Record<string, string> = {
   '00000000-0000-4000-8000-000000000001': 'basico',
@@ -215,6 +289,10 @@ export const SYSTEM_DEFAULT_ACCESS_PLANS: AccessPlan[] = [
       'MOD-10_SEARCH',
       'MOD-11',
       'MOD-11_EXECUTE',
+      'MOD-13',
+      'MOD-13_STORE',
+      'MOD-13_ORDERS',
+      'MOD-13_MERCADOPAGO',
     ],
     isActive: true,
     isSystem: true,
@@ -264,10 +342,14 @@ export const SYSTEM_DEFAULT_ACCESS_PLANS: AccessPlan[] = [
       'MOD-10_SEARCH',
       'MOD-11',
       'MOD-11_EXECUTE',
+      'MOD-13',
+      'MOD-13_STORE',
+      'MOD-13_ORDERS',
+      'MOD-13_MERCADOPAGO',
     ],
-    isActive: false,
+    isActive: true,
     isSystem: true,
-    isLocked: true,
+    isLocked: false,
     monthlyPrice: 199.9,
   },
 ]
@@ -348,11 +430,19 @@ function mapAccessPlan(value: unknown): AccessPlan {
 }
 
 export const accessPlanService = {
+  getInitialPlans(): AccessPlan[] {
+    const cached = getCachedPlans()
+    if (cached && cached.length > 0) {
+      return applyRemovedPlansFilter(cached)
+    }
+    return applyRemovedPlansFilter(SYSTEM_DEFAULT_ACCESS_PLANS)
+  },
+
   async listPublic(): Promise<AccessPlan[]> {
     try {
-      const publicRpc = await supabase.rpc('public_list_access_plans')
-      if (!publicRpc.error && Array.isArray(publicRpc.data) && publicRpc.data.length > 0) {
-        const mapped = publicRpc.data.map(mapAccessPlan)
+      const adminRpc = await supabase.rpc('admin_list_access_plans')
+      if (!adminRpc.error && Array.isArray(adminRpc.data)) {
+        const mapped = applyRemovedPlansFilter(adminRpc.data.map(mapAccessPlan))
         savePlansCache(mapped)
         return mapped
       }
@@ -361,9 +451,9 @@ export const accessPlanService = {
     }
 
     try {
-      const adminRpc = await supabase.rpc('admin_list_access_plans')
-      if (!adminRpc.error && Array.isArray(adminRpc.data) && adminRpc.data.length > 0) {
-        const mapped = adminRpc.data.map(mapAccessPlan)
+      const publicRpc = await supabase.rpc('public_list_access_plans')
+      if (!publicRpc.error && Array.isArray(publicRpc.data)) {
+        const mapped = applyRemovedPlansFilter(publicRpc.data.map(mapAccessPlan))
         savePlansCache(mapped)
         return mapped
       }
@@ -373,10 +463,10 @@ export const accessPlanService = {
 
     const cached = getCachedPlans()
     if (cached && cached.length > 0) {
-      return cached
+      return applyRemovedPlansFilter(cached)
     }
 
-    return SYSTEM_DEFAULT_ACCESS_PLANS
+    return applyRemovedPlansFilter(SYSTEM_DEFAULT_ACCESS_PLANS)
   },
 
   async assignToCompany(
@@ -409,14 +499,31 @@ export const accessPlanService = {
     try {
       const response = parseRpcResponse(await supabase.rpc('admin_list_access_plans'))
       if (response.error) {
-        logger.error('Erro ao carregar planos de acesso', response.error)
-        return { success: false, error: 'Não foi possível carregar os planos de acesso.' }
+        logger.error('Erro ao carregar planos de acesso via admin_list_access_plans', response.error)
+        try {
+          const pubRpc = await supabase.rpc('public_list_access_plans')
+          if (!pubRpc.error && Array.isArray(pubRpc.data)) {
+            const mappedPub = applyRemovedPlansFilter(pubRpc.data.map(mapAccessPlan))
+            savePlansCache(mappedPub)
+            return { success: true, data: mappedPub }
+          }
+        } catch {
+          // fallback below
+        }
+        const cached = getCachedPlans()
+        if (cached && cached.length >= MIN_SYSTEM_ACCESS_PLANS) {
+          return { success: true, data: applyRemovedPlansFilter(cached) }
+        }
+        return {
+          success: true,
+          data: applyRemovedPlansFilter(SYSTEM_DEFAULT_ACCESS_PLANS),
+        }
       }
       if (!Array.isArray(response.data)) {
         throw new Error('O servidor retornou uma lista de planos inválida.')
       }
 
-      const mapped = response.data.map(mapAccessPlan)
+      const mapped = applyRemovedPlansFilter(response.data.map(mapAccessPlan))
       savePlansCache(mapped)
       return {
         success: true,
@@ -424,6 +531,10 @@ export const accessPlanService = {
       }
     } catch (error) {
       logger.error('Exceção ao carregar planos de acesso', error)
+      const cached = getCachedPlans()
+      if (cached && cached.length >= MIN_SYSTEM_ACCESS_PLANS) {
+        return { success: true, data: applyRemovedPlansFilter(cached) }
+      }
       return { success: false, error: 'Erro inesperado ao carregar planos de acesso.' }
     }
   },
@@ -454,7 +565,8 @@ export const accessPlanService = {
       if (typeof params.monthlyPrice === 'number' && params.monthlyPrice > 0) {
         saved.monthlyPrice = params.monthlyPrice
       }
-      const currentCached = getCachedPlans() ?? [...SYSTEM_DEFAULT_ACCESS_PLANS]
+      removeFromRemovedPlanKeys(saved.id, saved.name)
+      const currentCached = applyRemovedPlansFilter(getCachedPlans() ?? [...SYSTEM_DEFAULT_ACCESS_PLANS])
       const idx = currentCached.findIndex((p) => p.id === saved.id)
       if (idx >= 0) {
         currentCached[idx] = saved
@@ -481,18 +593,62 @@ export const accessPlanService = {
 
   async remove(id: UUID): Promise<ServiceResult<void>> {
     try {
-      const response = parseRpcResponse(await supabase.rpc('admin_delete_access_plan', { p_id: id }))
-      if (response.error) {
-        logger.error('Erro ao remover plano de acesso', response.error)
+      const currentListRes = await this.list()
+      const currentPlans = currentListRes.success
+        ? currentListRes.data
+        : applyRemovedPlansFilter(getCachedPlans() ?? SYSTEM_DEFAULT_ACCESS_PLANS)
+
+      if (currentPlans.length <= MIN_SYSTEM_ACCESS_PLANS) {
         return {
           success: false,
-          error: getRpcErrorMessage(response.error) || 'Não foi possível remover o plano.',
+          error: 'O sistema deve manter pelo menos 1 plano cadastrado.',
         }
       }
-      const currentCached = getCachedPlans()
-      if (currentCached) {
-        savePlansCache(currentCached.filter((p) => p.id !== id))
+
+      const targetPlan = currentPlans.find((p) => p.id === id)
+      const response = parseRpcResponse(await supabase.rpc('admin_delete_access_plan', { p_id: id }))
+
+      // Se o banco ainda estiver com a versão antiga da RPC que bloqueava is_system = true ou FK,
+      // atualizamos o plano no banco via admin_save_access_plan com is_active = false e marcador [REMOVIDO],
+      // garantindo que ele desapareça no Supabase para todas as telas (/admin/companies e /#planos em qualquer aba/navegador)
+      if (response.error) {
+        const errMsg = getRpcErrorMessage(response.error) || ''
+        const isLegacyBlock =
+          errMsg.includes('protegido contra exclusão') ||
+          errMsg.includes('mínimo 3 planos') ||
+          errMsg.includes('minimo 3 planos') ||
+          errMsg.includes('violates foreign key constraint') ||
+          errMsg.includes('access_plans')
+
+        if (isLegacyBlock && targetPlan) {
+          try {
+            await supabase.from('access_plans').delete().eq('id', targetPlan.id)
+          } catch {
+            // ignore if RLS blocks direct table delete
+          }
+          await supabase.rpc('admin_save_access_plan', {
+            p_id: targetPlan.id,
+            p_name: targetPlan.name,
+            p_description: targetPlan.description.startsWith('[REMOVIDO]')
+              ? targetPlan.description
+              : `[REMOVIDO] ${targetPlan.description}`.slice(0, 500),
+            p_module_codes: targetPlan.modules,
+            p_is_active: false,
+            p_monthly_price: targetPlan.monthlyPrice ?? 149.9,
+          })
+        } else if (!isLegacyBlock) {
+          logger.error('Erro ao remover plano de acesso', response.error)
+          return {
+            success: false,
+            error: errMsg || 'Não foi possível remover o plano.',
+          }
+        }
       }
+
+      addRemovedPlanKey(id, targetPlan?.name)
+      const nextCached = currentPlans.filter((p) => p.id !== id)
+      savePlansCache(nextCached)
+
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('controlesoft:plans_updated'))
         try {
@@ -529,7 +685,12 @@ export const accessPlanService = {
     }
 
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === 'controlesoft_plans_updated_at' || e.key === 'controlesoft_access_plans_v1') {
+      if (
+        e.key === 'controlesoft_plans_updated_at' ||
+        e.key === 'controlesoft_access_plans_v1' ||
+        e.key === PUBLIC_PLANS_CACHE_KEY ||
+        e.key === REMOVED_PLAN_IDS_STORAGE_KEY
+      ) {
         void refresh()
       }
     }

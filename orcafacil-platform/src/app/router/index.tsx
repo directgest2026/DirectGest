@@ -55,6 +55,10 @@ import {
   PixPaymentCheckoutPage,
   PlanTermsAdminPage,
   AuditLogsPage,
+  MarketplacePage,
+  MarketplaceAdminPage,
+  MarketplaceCheckoutPage,
+  MarketplaceCustomerOrdersPage,
 } from './lazy-pages'
 
 function RootRoute() {
@@ -132,6 +136,28 @@ export const router = createBrowserRouter([
   {
     path: '/portal/orcamentos/:token',
     element: <CustomerQuotesPortalPage />,
+  },
+
+  // Loja Virtual Pública do Marketplace Integrado ao OrçaFácil
+  {
+    path: '/marketplace',
+    element: <MarketplacePage />,
+  },
+  {
+    path: '/marketplace/checkout',
+    element: <MarketplaceCheckoutPage />,
+  },
+  {
+    path: '/marketplace/orders',
+    element: <MarketplaceCustomerOrdersPage />,
+  },
+  {
+    path: '/marketplace/minhas-compras',
+    element: <MarketplaceCustomerOrdersPage />,
+  },
+  {
+    path: '/marketplace/orcamentos',
+    element: <MarketplaceCustomerOrdersPage />,
   },
 
   // Gestão de Empresas Cadastradas (Exclusivo para Proprietário)
@@ -538,6 +564,18 @@ export const router = createBrowserRouter([
         <RequireDashboardModule moduleCode="MOD-02" subFeatureCode="MOD-02_MOVEMENTS">
           <RequireModule moduleCode="orcafacil">
             <InventoryMovementsPage />
+          </RequireModule>
+        </RequireDashboardModule>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: '/orcafacil/marketplace',
+    element: (
+      <ProtectedRoute>
+        <RequireDashboardModule moduleCode="MOD-13" subFeatureCode="MOD-13_ORDERS">
+          <RequireModule moduleCode="orcafacil">
+            <MarketplaceAdminPage />
           </RequireModule>
         </RequireDashboardModule>
       </ProtectedRoute>

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState, type SubmitEvent } from 'react'
-import { ArrowLeft, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { Button } from '@shared/components/ui/Button'
 import { CompanyModulesSelector } from './CompanyModulesSelector'
 import {
   accessPlanService,
+  MIN_SYSTEM_ACCESS_PLANS,
   type AccessPlan,
 } from '../services/access-plan.service'
 import type { DashboardModuleCode } from '@shared/types/common'
@@ -37,8 +38,10 @@ export function ManageAccessPlansModal({
   const [isActive, setIsActive] = useState(true)
   const [monthlyPrice, setMonthlyPrice] = useState('')
   const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId)
+  const canRemovePlan = plans.length > MIN_SYSTEM_ACCESS_PLANS
   const isSameAssignment =
     Boolean(
       selectedPlan &&
@@ -56,6 +59,13 @@ export function ManageAccessPlansModal({
   useEffect(() => {
     if (open) void Promise.resolve().then(loadPlans)
   }, [loadPlans, open])
+
+  useEffect(() => {
+    if (!open) return
+    return accessPlanService.subscribeToPlansUpdates((freshPlans) => {
+      setPlans(freshPlans)
+    })
+  }, [open])
 
   if (!open) return null
 
@@ -115,13 +125,28 @@ export function ManageAccessPlansModal({
   }
 
   const handleDelete = async (plan: AccessPlan) => {
-    if (!window.confirm(`Remover o plano "${plan.name}"?`)) return
+    setError('')
+    setFeedback('')
+    if (plans.length <= MIN_SYSTEM_ACCESS_PLANS) {
+      setError('O sistema deve manter pelo menos 1 plano cadastrado.')
+      return
+    }
+    if (
+      !window.confirm(
+        `Deseja remover o plano "${plan.name}"? A tela /#planos passará a exibir exatamente os ${plans.length - 1} plano(s) restante(s).`,
+      )
+    ) {
+      return
+    }
     setIsLoading(true)
     const result = await accessPlanService.remove(plan.id)
     if (result.success) {
       await loadPlans()
       if (onChanged) await onChanged()
       if (editingPlan?.id === plan.id) resetForm()
+      if (selectedPlanId === plan.id) setSelectedPlanId(null)
+      setFeedback(`Plano "${plan.name}" removido com sucesso. A tela /#planos foi atualizada.`)
+      setTimeout(() => setFeedback(''), 4500)
     } else {
       setError(result.error)
     }
@@ -241,28 +266,59 @@ export function ManageAccessPlansModal({
                 onChange={setModules}
                 disabled={isLoading}
               />
-              <div className="flex justify-end gap-2 border-t pt-3">
-                <Button type="button" variant="outline" onClick={resetForm} disabled={isLoading}>
-                  Cancelar
-                </Button>
-                <Button type="submit" isLoading={isLoading}>
-                  Salvar plano
-                </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                <div>
+                  {editingPlan && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        void handleDelete(editingPlan)
+                      }}
+                      disabled={!canRemovePlan || isLoading}
+                      title={
+                        canRemovePlan
+                          ? `Remover plano ${editingPlan.name}`
+                          : `O sistema deve ter no mínimo ${MIN_SYSTEM_ACCESS_PLANS} planos cadastrados`
+                      }
+                      className="gap-1.5 border-rose-200 text-rose-700 hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Remover plano
+                    </Button>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button type="button" variant="outline" onClick={resetForm} disabled={isLoading}>
+                    Cancelar
+                  </Button>
+                  <Button type="submit" isLoading={isLoading}>
+                    Salvar plano
+                  </Button>
+                </div>
               </div>
             </form>
           </div>
         ) : (
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-5">
-            <div className="flex items-center justify-between gap-3">
-              {companyName ? (
-                <p className="text-xs text-gray-600">
-                  Empresa: <span className="font-semibold text-gray-900">{companyName}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                {companyName ? (
+                  <p className="text-xs text-gray-600">
+                    Empresa: <span className="font-semibold text-gray-900">{companyName}</span>
+                  </p>
+                ) : (
+                  <p className="text-xs text-gray-600">
+                    Cadastre novos planos, edite valores/módulos ou remova planos. A tela{' '}
+                    <span className="font-mono text-purple-700">/#planos</span> exibirá exatamente a mesma quantidade de planos cadastrados aqui.
+                  </p>
+                )}
+                <p className="mt-0.5 text-[11px] text-gray-500">
+                  Quantidade atual de planos cadastrados: <strong>{plans.length}</strong> • Exibindo{' '}
+                  <strong>{plans.length}</strong> plano(s) em{' '}
+                  <span className="font-mono text-purple-700">/#planos</span>
                 </p>
-              ) : (
-                <p className="text-xs text-gray-600">
-                  Cadastre novos planos ou edite os valores e módulos liberados.
-                </p>
-              )}
+              </div>
               <Button
                 type="button"
                 size="sm"
@@ -274,7 +330,24 @@ export function ManageAccessPlansModal({
                 <Plus className="h-4 w-4" /> Novo plano
               </Button>
             </div>
-            {error && <p role="alert" className="rounded bg-rose-50 p-2 text-sm text-rose-700">{error}</p>}
+            {feedback && (
+              <p
+                role="status"
+                className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span>{feedback}</span>
+              </p>
+            )}
+            {error && (
+              <p
+                role="alert"
+                className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs font-semibold text-rose-700"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                <span>{error}</span>
+              </p>
+            )}
             {plans.map((plan) => (
               <div
                 key={plan.id}
@@ -304,43 +377,53 @@ export function ManageAccessPlansModal({
                       </p>
                     )}
                   </button>
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedPlanId(plan.id)
-                      }}
-                      disabled={!plan.isActive || plan.isLocked || isLoading}
-                      className="rounded px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      Selecionar
-                    </button>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {companyName && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedPlanId(plan.id)
+                        }}
+                        disabled={!plan.isActive || plan.isLocked || isLoading}
+                        className="rounded px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Selecionar
+                      </button>
+                    )}
                     {!plan.isLocked && (
                       <button
                         type="button"
                         onClick={() => {
                           startEditing(plan)
                         }}
+                        disabled={isLoading}
                         title={`Editar ${plan.name}`}
-                        className="rounded p-1 text-blue-700 hover:bg-blue-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50/60 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-40 cursor-pointer"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>Editar</span>
                       </button>
                     )}
-                    {!plan.isSystem && !plan.isLocked && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void handleDelete(plan)
-                        }}
-                        title={`Remover ${plan.name}`}
-                        className="rounded p-1 text-rose-700 hover:bg-rose-50"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void handleDelete(plan)
+                      }}
+                      disabled={!canRemovePlan || isLoading}
+                      title={
+                        canRemovePlan
+                          ? `Remover plano ${plan.name}`
+                          : `O sistema deve ter no mínimo ${MIN_SYSTEM_ACCESS_PLANS} planos cadastrados`
+                      }
+                      aria-label={`Remover plano ${plan.name}`}
+                      className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Remover plano</span>
+                    </button>
                   </div>
                 </div>
+                {isFormOpen && editingPlan?.id === plan.id && null}
               </div>
             ))}
             {companyName && (

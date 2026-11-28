@@ -24,6 +24,7 @@ import {
   Plus,
   ShoppingBag,
   ShoppingCart,
+  Store,
   Tag,
   Trash2,
   Upload,
@@ -132,6 +133,7 @@ const EMPTY_FORM: InventoryItemParams = {
   isActive: true,
   canSell: true,
   canPurchase: true,
+  availableInStore: false,
   notes: '',
   purchaseUnit: '',
   purchaseUnitFactor: '',
@@ -198,6 +200,7 @@ function getFormFromItem(item: InventoryItem): InventoryItemParams {
     isActive: item.isActive,
     canSell: item.canSell,
     canPurchase: item.canPurchase,
+    availableInStore: item.availableInStore ?? false,
     notes: item.notes ?? '',
     purchaseUnit: item.purchaseUnit ?? '',
     purchaseUnitFactor: item.purchaseUnitFactor,
@@ -210,7 +213,15 @@ export function InventoryFormPage() {
   const { user } = useAuth()
   const { currentOrganization } = useOrganization()
   const navigate = useNavigate()
-  const { canCreateInventoryProduct, canEditInventoryProduct, inventoryAccessLevel } = useModuleAccess()
+  const {
+    canCreateInventoryProduct,
+    canEditInventoryProduct,
+    inventoryAccessLevel,
+    canAccessDashboardModule,
+    canAccessSubFeature,
+  } = useModuleAccess()
+  const canUseMarketplaceStore =
+    canAccessDashboardModule('MOD-13') && canAccessSubFeature('MOD-13_STORE')
   const { inventoryItemId } = useParams()
   const isEditing = inventoryItemId !== undefined
   const organizationId = currentOrganization?.id
@@ -322,24 +333,32 @@ export function InventoryFormPage() {
   const [warehouseError, setWarehouseError] = useState('')
   const [isSavingWarehouse, setIsSavingWarehouse] = useState(false)
   const [pendingFlagChange, setPendingFlagChange] = useState<{
-    field: 'allowNegativeStock' | 'canSell' | 'canPurchase' | 'isActive'
+    field: 'allowNegativeStock' | 'canSell' | 'canPurchase' | 'isActive' | 'availableInStore'
     nextValue: boolean
   } | null>(null)
   const [previewImage, setPreviewImage] = useState<string | null>(null)
   const [generatedNextCode, setGeneratedNextCode] = useState('')
 
   const handleFlagToggle = (
-    field: 'allowNegativeStock' | 'canSell' | 'canPurchase' | 'isActive',
+    field: 'allowNegativeStock' | 'canSell' | 'canPurchase' | 'isActive' | 'availableInStore',
     nextValue: boolean,
   ) => {
     setPendingFlagChange({ field, nextValue })
   }
 
   const getFlagConfirmDetails = (
-    field: 'allowNegativeStock' | 'canSell' | 'canPurchase' | 'isActive',
+    field: 'allowNegativeStock' | 'canSell' | 'canPurchase' | 'isActive' | 'availableInStore',
     nextValue: boolean,
   ) => {
     switch (field) {
+      case 'availableInStore':
+        return {
+          title: nextValue ? 'Disponibilizar na loja virtual?' : 'Remover da loja virtual?',
+          description: nextValue
+            ? 'Ao disponibilizar na loja, o produto aparecerá no Marketplace caso possua estoque disponível. Deseja confirmar?'
+            : 'Ao desativar, o produto não deverá mais aparecer no Marketplace. Deseja confirmar?',
+          confirmLabel: nextValue ? 'Sim, disponibilizar' : 'Sim, remover',
+        }
       case 'allowNegativeStock':
         return {
           title: nextValue ? 'Permitir saldo negativo?' : 'Bloquear saldo negativo?',
@@ -1542,6 +1561,65 @@ export function InventoryFormPage() {
                     aria-label="Material ativo"
                   />
                 </div>
+
+                {/* 5. Disponibilizar na loja (Exibido apenas se o plano da empresa tiver Marketplace habilitado) */}
+                {canUseMarketplaceStore && (
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      handleFlagToggle('availableInStore', !form.availableInStore)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        handleFlagToggle('availableInStore', !form.availableInStore)
+                      }
+                    }}
+                    className={`flex items-center justify-between gap-4 rounded-2xl border bg-white p-3.5 sm:p-4 shadow-sm transition hover:shadow-md cursor-pointer select-none ${
+                      form.availableInStore ? 'border-purple-400 ring-1 ring-purple-400/30' : 'border-gray-300 bg-gray-50/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <div
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                          form.availableInStore ? 'bg-purple-100/80 text-purple-600' : 'bg-gray-100 text-gray-400'
+                        }`}
+                      >
+                        <Store className="h-5 w-5 stroke-[2]" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm sm:text-base font-semibold text-gray-900">
+                            Disponibilizar na loja
+                          </span>
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wider ${
+                              form.availableInStore
+                                ? 'bg-purple-100 text-purple-800'
+                                : 'bg-gray-200 text-gray-600'
+                            }`}
+                          >
+                            {form.availableInStore ? 'PUBLICADO' : 'OCULTO'}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs sm:text-sm text-gray-500">
+                          {form.availableInStore
+                            ? 'Produto liberado para exibição no catálogo do Marketplace (visível quando possuir estoque positivo).'
+                            : 'Produto não será exibido na loja virtual do Marketplace.'}
+                        </p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={Boolean(form.availableInStore)}
+                      onCheckedChange={(checked) => {
+                        handleFlagToggle('availableInStore', checked)
+                      }}
+                      activeColorClass="bg-purple-600"
+                      aria-label="Disponibilizar na loja"
+                    />
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

@@ -29,6 +29,7 @@ export type DashboardModuleCode =
   | 'MOD-10'
   | 'MOD-11'
   | 'MOD-12'
+  | 'MOD-13'
   | (string & {})
 
 /** Estado de uma concessão de módulo a uma organização */
@@ -293,6 +294,7 @@ export interface Database {
           quantity_on_hand: string
           minimum_quantity: string
           unit_price: string
+          available_in_store?: boolean
           created_at: string
           updated_at: string
         }
@@ -305,6 +307,7 @@ export interface Database {
           quantity_on_hand?: string
           minimum_quantity?: string
           unit_price?: string
+          available_in_store?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -315,6 +318,7 @@ export interface Database {
           quantity_on_hand?: string
           minimum_quantity?: string
           unit_price?: string
+          available_in_store?: boolean
           updated_at?: string
         }
       }

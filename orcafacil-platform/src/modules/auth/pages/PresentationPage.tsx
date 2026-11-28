@@ -25,6 +25,7 @@ import {
   Scale,
   ShieldCheck,
   ShoppingCart,
+  Store,
   Truck,
   Users,
   Wrench,
@@ -34,7 +35,6 @@ import { useAuth } from '@modules/auth/context/AuthContext'
 import { ALL_PLATFORM_DASHBOARD_MODULES } from '@modules/companies/services/company-management.service'
 import {
   accessPlanService,
-  SYSTEM_DEFAULT_ACCESS_PLANS,
   getPlanSlug,
   type AccessPlan,
 } from '@modules/companies/services/access-plan.service'
@@ -135,6 +135,13 @@ const MODULE_METADATA: Record<
     accentColor: 'text-indigo-600',
     iconBg: 'bg-indigo-50 border-indigo-200/80 text-indigo-600',
   },
+  'MOD-13': {
+    category: 'commercial',
+    categoryLabel: 'E-commerce & Loja Virtual',
+    highlight: 'Catálogo online integrado ao estoque, gestão de pedidos e checkout com Pix e Boleto via Mercado Pago',
+    accentColor: 'text-purple-600',
+    iconBg: 'bg-purple-50 border-purple-200/80 text-purple-600',
+  },
 }
 
 function getModuleIcon(code: string) {
@@ -161,6 +168,8 @@ function getModuleIcon(code: string) {
       return <ClipboardList className="h-5 w-5" />
     case 'MOD-11':
       return <Database className="h-5 w-5" />
+    case 'MOD-13':
+      return <Store className="h-5 w-5" />
     default:
       return <Layers className="h-5 w-5" />
   }
@@ -172,7 +181,7 @@ export function PresentationPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
-  const [plans, setPlans] = useState<AccessPlan[]>(SYSTEM_DEFAULT_ACCESS_PLANS)
+  const [plans, setPlans] = useState<AccessPlan[]>(() => accessPlanService.getInitialPlans())
   const [activeShowcaseTab, setActiveShowcaseTab] = useState<
     'pdv' | 'os' | 'cash' | 'inventory' | 'reports'
   >('pdv')
@@ -235,13 +244,13 @@ export function PresentationPage() {
 
     let isMounted = true
     void accessPlanService.listPublic().then((loadedPlans) => {
-      if (isMounted && loadedPlans.length > 0) {
+      if (isMounted) {
         setPlans(loadedPlans)
       }
     })
 
     const unsubscribe = accessPlanService.subscribeToPlansUpdates((freshPlans) => {
-      if (isMounted && freshPlans.length > 0) {
+      if (isMounted) {
         setPlans(freshPlans)
       }
     })
@@ -1089,14 +1098,30 @@ export function PresentationPage() {
             </p>
           </div>
 
-          {/* Grid de Cards dos Planos Cadastrados - Os 5 um ao lado do outro */}
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 lg:gap-4.5 items-stretch">
+          {/* Grid de Cards dos Planos Cadastrados - Segue exatamente a quantidade de planos cadastrados (1, 2, 3, 4, 5+) */}
+          <div
+            className={`mt-12 grid grid-cols-1 ${
+              plans.length === 1
+                ? 'max-w-md mx-auto'
+                : plans.length === 2
+                  ? 'sm:grid-cols-2 max-w-3xl mx-auto'
+                  : plans.length === 3
+                    ? 'sm:grid-cols-2 md:grid-cols-3 max-w-6xl mx-auto'
+                    : plans.length === 4
+                      ? 'sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4'
+                      : 'sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5'
+            } gap-4 lg:gap-5 items-stretch`}
+          >
             {plans.map((plan, index) => {
-              const isPopular =
-                plan.isActive &&
-                !plan.isLocked &&
-                plan.name.toLowerCase().includes('completo') &&
-                !plan.name.toLowerCase().includes('com emissão')
+              const firstPopularId =
+                plans.find(
+                  (p) =>
+                    p.isActive &&
+                    !p.isLocked &&
+                    p.name.toLowerCase().includes('completo') &&
+                    !p.name.toLowerCase().includes('com emissão'),
+                )?.id ?? null
+              const isPopular = firstPopularId !== null && plan.id === firstPopularId
               const isAvailable = plan.isActive && !plan.isLocked
               const price = plan.monthlyPrice ?? 149.9
               const codeSet = new Set(plan.modules)

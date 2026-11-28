@@ -22,6 +22,8 @@ import { ConfirmActionDialog } from '@shared/components/ConfirmActionDialog'
 import { SystemCustomizationSection } from '../components/SystemCustomizationSection'
 import { OrganizationPrivacyLgpdSection } from '../components/OrganizationPrivacyLgpdSection'
 import { OrganizationSystemInvoicesSection } from '../components/OrganizationSystemInvoicesSection'
+import { OrganizationMercadoPagoMarketplaceSection } from '../components/OrganizationMercadoPagoMarketplaceSection'
+import { OrganizationMarketplaceCustomizationSection } from '../components/OrganizationMarketplaceCustomizationSection'
 import { formatPhoneNumber } from '@shared/utils/phone'
 import {
   ShieldCheck,
@@ -40,6 +42,8 @@ import {
   Info,
   AlertTriangle,
   X,
+  CreditCard,
+  Store,
 } from 'lucide-react'
 import type {
   DashboardModuleCode,
@@ -160,23 +164,35 @@ export function OrganizationSettingsPage() {
   const initialTab =
     searchParams.get('tab') === 'customization' || searchParams.get('tab') === 'personalizacao'
       ? 'customization'
-      : searchParams.get('tab') === 'privacy' || searchParams.get('tab') === 'lgpd'
-        ? 'privacy'
-        : searchParams.get('tab') === 'invoices' || searchParams.get('tab') === 'faturas' || searchParams.get('tab') === 'system-invoices'
-          ? 'system-invoices'
-          : 'general'
-  const [activeTab, setActiveTab] = useState<'general' | 'customization' | 'privacy' | 'system-invoices'>(initialTab)
+      : searchParams.get('tab') === 'marketplace-customization' || searchParams.get('tab') === 'customizar-marketplace'
+        ? 'marketplace-customization'
+        : searchParams.get('tab') === 'privacy' || searchParams.get('tab') === 'lgpd'
+          ? 'privacy'
+          : searchParams.get('tab') === 'invoices' || searchParams.get('tab') === 'faturas' || searchParams.get('tab') === 'system-invoices'
+            ? 'system-invoices'
+            : searchParams.get('tab') === 'marketplace' || searchParams.get('tab') === 'mercadopago'
+              ? 'marketplace-payment'
+              : 'general'
+  const [activeTab, setActiveTab] = useState<
+    'general' | 'customization' | 'marketplace-customization' | 'privacy' | 'system-invoices' | 'marketplace-payment'
+  >(initialTab)
 
-  const handleTabChange = (tab: 'general' | 'customization' | 'privacy' | 'system-invoices') => {
+  const handleTabChange = (
+    tab: 'general' | 'customization' | 'marketplace-customization' | 'privacy' | 'system-invoices' | 'marketplace-payment',
+  ) => {
     setActiveTab(tab)
     setSearchParams(
       tab === 'customization'
         ? { tab: 'customization' }
-        : tab === 'privacy'
-          ? { tab: 'privacy' }
-          : tab === 'system-invoices'
-            ? { tab: 'system-invoices' }
-            : {},
+        : tab === 'marketplace-customization'
+          ? { tab: 'marketplace-customization' }
+          : tab === 'privacy'
+            ? { tab: 'privacy' }
+            : tab === 'system-invoices'
+              ? { tab: 'system-invoices' }
+              : tab === 'marketplace-payment'
+                ? { tab: 'marketplace' }
+                : {},
     )
   }
 
@@ -258,6 +274,13 @@ export function OrganizationSettingsPage() {
   const [memberPasswordResetMessage, setMemberPasswordResetMessage] = useState('')
 
   const canManageMembers = userRole === 'owner' || userRole === 'admin' || isSystemOwner(user)
+  const canAccessMarketplacePlan =
+    isSystemOwner(user) ||
+    canAccessDashboardModule('MOD-13') ||
+    selectedOrgModules.includes('MOD-13') ||
+    selectedOrgModules.some((code) => typeof code === 'string' && code.startsWith('MOD-13_')) ||
+    orgAllowedDashboardModules.includes('MOD-13') ||
+    orgAllowedDashboardModules.some((code) => typeof code === 'string' && code.startsWith('MOD-13_'))
   const canResetMemberPassword = userRole === 'admin'
 
   const effectiveManageableOrgs = useMemo(() => {
@@ -741,6 +764,36 @@ export function OrganizationSettingsPage() {
         {canManageMembers && (
           <button
             type="button"
+            onClick={() => handleTabChange('marketplace-customization')}
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === 'marketplace-customization'
+                ? 'bg-white dark:bg-slate-800 text-[var(--theme-primary,#F5820D)] shadow-xs border border-gray-200 dark:border-slate-700'
+                : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+            }`}
+          >
+            <Store className="w-4 h-4" />
+            Customizar Marketplace
+          </button>
+        )}
+
+        {canManageMembers && canAccessMarketplacePlan && (
+          <button
+            type="button"
+            onClick={() => handleTabChange('marketplace-payment')}
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === 'marketplace-payment'
+                ? 'bg-white dark:bg-slate-800 text-[var(--theme-primary,#F5820D)] shadow-xs border border-gray-200 dark:border-slate-700'
+                : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+            }`}
+          >
+            <CreditCard className="w-4 h-4" />
+            Mercado Pago • Marketplace
+          </button>
+        )}
+
+        {canManageMembers && (
+          <button
+            type="button"
             onClick={() => handleTabChange('system-invoices')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'system-invoices'
@@ -755,7 +808,25 @@ export function OrganizationSettingsPage() {
       </div>
 
       {activeTab === 'customization' ? (
-        <SystemCustomizationSection />
+        <div className="space-y-6">
+          <SystemCustomizationSection />
+          {currentOrganization && (
+            <OrganizationMarketplaceCustomizationSection
+              organization={currentOrganization}
+              canEdit={canManageMembers}
+            />
+          )}
+        </div>
+      ) : activeTab === 'marketplace-customization' && currentOrganization ? (
+        <OrganizationMarketplaceCustomizationSection
+          organization={currentOrganization}
+          canEdit={canManageMembers}
+        />
+      ) : activeTab === 'marketplace-payment' && canAccessMarketplacePlan ? (
+        <OrganizationMercadoPagoMarketplaceSection
+          organization={currentOrganization}
+          canEdit={canManageMembers}
+        />
       ) : activeTab === 'privacy' ? (
         <OrganizationPrivacyLgpdSection
           organization={currentOrganization}
@@ -805,6 +876,14 @@ export function OrganizationSettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* INTEGRAÇÃO MERCADO PAGO • MARKETPLACE (Disponível quando o plano da empresa inclui Marketplace) */}
+      {canAccessMarketplacePlan && (
+        <OrganizationMercadoPagoMarketplaceSection
+          organization={currentOrganization}
+          canEdit={canManageMembers}
+        />
+      )}
 
       {/* GESTÃO DE MEMBROS E FUNCIONÁRIOS */}
       <Card>

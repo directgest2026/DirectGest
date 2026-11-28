@@ -27,6 +27,9 @@ export type DashboardModuleCode =
   | 'MOD-08'
   | 'MOD-09'
   | 'MOD-10'
+  | 'MOD-11'
+  | 'MOD-12'
+  | 'MOD-13'
   | (string & {})
 
 /** Perfil do usuário autenticado */
@@ -141,6 +144,7 @@ export interface InventoryItem {
   isActive: boolean
   canSell: boolean
   canPurchase: boolean
+  availableInStore: boolean
   notes: string | null
   parentItemId: UUID | null
   purchaseUnit: string | null

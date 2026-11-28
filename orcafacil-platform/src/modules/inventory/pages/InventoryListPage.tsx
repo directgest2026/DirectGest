@@ -21,6 +21,7 @@ import {
   Package,
   Pencil,
   Search,
+  Store,
   Trash2,
   X,
   ZoomIn,
@@ -455,6 +456,15 @@ export function InventoryListPage() {
                           <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700">
                             Cód. #{item.sku || '—'}
                           </span>
+                          {item.availableInStore && (
+                            <span
+                              className="shrink-0 inline-flex items-center gap-1 rounded-md border border-purple-200 bg-purple-50 px-2 py-0.5 text-xs font-bold text-purple-700"
+                              title="Disponibilizado no Marketplace"
+                            >
+                              <Store className="h-3 w-3 text-purple-600" />
+                              Na Loja
+                            </span>
+                          )}
                           {expirationAlert && (
                             <span className="shrink-0 inline-flex items-center gap-1 rounded-md border border-red-300 bg-red-50 px-2 py-0.5 text-xs font-bold text-red-700">
                               <CalendarClock className="h-3 w-3 text-red-600" />

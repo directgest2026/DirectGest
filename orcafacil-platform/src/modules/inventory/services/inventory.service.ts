@@ -66,6 +66,7 @@ interface InventoryItemRow {
   is_active: boolean
   can_sell: boolean
   can_purchase: boolean
+  available_in_store?: boolean | null
   notes: string | null
   parent_item_id: string | null
   purchase_unit: string | null
@@ -120,6 +121,7 @@ export interface InventoryItemParams {
   isActive: boolean
   canSell: boolean
   canPurchase: boolean
+  availableInStore?: boolean
   notes: string
   purchaseUnit: string
   purchaseUnitFactor: string
@@ -192,6 +194,7 @@ function mapInventoryItem(row: InventoryItemRow): InventoryItem {
     isActive: row.is_active,
     canSell: row.can_sell,
     canPurchase: row.can_purchase,
+    availableInStore: Boolean(row.available_in_store),
     notes: row.notes,
     parentItemId: row.parent_item_id,
     purchaseUnit: row.purchase_unit,
@@ -783,6 +786,7 @@ export const inventoryService = {
           is_active: params.isActive,
           can_sell: effectiveCanSell,
           can_purchase: params.canPurchase,
+          available_in_store: params.availableInStore ?? false,
           notes: params.notes.trim() || null,
           purchase_unit: params.purchaseUnit.trim() || null,
           purchase_unit_factor: params.purchaseUnitFactor.trim() || '1',
@@ -883,6 +887,7 @@ export const inventoryService = {
           is_active: params.isActive,
           can_sell: effectiveCanSell,
           can_purchase: params.canPurchase,
+          available_in_store: params.availableInStore ?? false,
           notes: params.notes.trim() || null,
           purchase_unit: params.purchaseUnit.trim() || null,
           purchase_unit_factor: params.purchaseUnitFactor.trim() || '1',
