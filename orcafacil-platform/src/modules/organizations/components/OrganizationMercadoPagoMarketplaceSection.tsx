@@ -19,10 +19,12 @@ import {
   Store,
   Webhook,
   ExternalLink,
+  BookOpen,
 } from 'lucide-react'
 import { marketplaceOrdersService } from '@modules/marketplace/services/marketplace-orders.service'
 import type { OrganizationMercadoPagoConfig } from '@modules/marketplace/types/marketplace'
 import type { Organization } from '@shared/types/common'
+import { MercadoPagoTutorialModal } from './MercadoPagoTutorialModal'
 
 interface OrganizationMercadoPagoMarketplaceSectionProps {
   organization: Organization | null
@@ -61,6 +63,7 @@ export function OrganizationMercadoPagoMarketplaceSection({
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [isTutorialOpen, setIsTutorialOpen] = useState(false)
 
   const [isTesting, setIsTesting] = useState(false)
   const [testDiagnostic, setTestDiagnostic] = useState<{
@@ -276,6 +279,15 @@ export function OrganizationMercadoPagoMarketplaceSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsTutorialOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-800 rounded-xl hover:bg-sky-100 dark:hover:bg-sky-900/40 transition cursor-pointer shadow-xs"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              PASSO A PASSO
+            </button>
+
             {canEdit && !isEditing && (
               <button
                 type="button"
@@ -683,9 +695,19 @@ export function OrganizationMercadoPagoMarketplaceSection({
         </div>
 
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/30 p-4 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
-            <Webhook className="w-4 h-4 text-emerald-600" />
-            Como configurar o Webhook no painel do Mercado Pago Developers:
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+              <Webhook className="w-4 h-4 text-emerald-600" />
+              Como configurar o Webhook no painel do Mercado Pago Developers:
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsTutorialOpen(true)}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Abrir tutorial completo PASSO A PASSO
+            </button>
           </div>
           <ol className="list-decimal list-inside text-xs text-slate-600 dark:text-slate-400 space-y-1 leading-relaxed">
             <li>
@@ -743,6 +765,12 @@ export function OrganizationMercadoPagoMarketplaceSection({
           </div>
         </div>
       </div>
+
+      <MercadoPagoTutorialModal
+        isOpen={isTutorialOpen}
+        onClose={() => setIsTutorialOpen(false)}
+        webhookUrl={webhookUrlWithOrg}
+      />
     </div>
   )
 }
