@@ -74,6 +74,9 @@ export function CashManagementPage() {
   const [sessionSales, setSessionSales] = useState<SaleListItem[]>([]);
   const [allOrgSales, setAllOrgSales] = useState<SaleListItem[]>([]);
   const [allOrgMovements, setAllOrgMovements] = useState<CashSessionMovement[]>([]);
+  const [marketplaceApprovedOrders, setMarketplaceApprovedOrders] = useState<
+    Array<{ id: string; total: number; paymentMethod: string }>
+  >([]);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [activeExtratoTab, setActiveExtratoTab] = useState<'movements' | 'sales'>('movements');
   const [salesCategoryFilter, setSalesCategoryFilter] = useState<string>('all');
@@ -119,13 +122,18 @@ export function CashManagementPage() {
     setTimeout(() => setNotification(null), 5000);
   };
 
-  // Carrega movimentações e vendas globais para os cartões de Saldo em Conta
+  // Carrega movimentações, vendas globais e pedidos aprovados do Marketplace para os cartões de Saldo em Conta
   const loadAccountTotals = useCallback(async () => {
     if (!currentOrganization) return;
     try {
-      const [salesRes, allMovsRes] = await Promise.all([
+      const [salesRes, allMovsRes, marketplaceRes] = await Promise.all([
         salesService.listSales(currentOrganization.id),
         cashSessionService.listAllMovements(currentOrganization.id),
+        supabase
+          .from('marketplace_orders')
+          .select('id, total, payment_method, payment_status, order_status')
+          .eq('organization_id', currentOrganization.id)
+          .eq('payment_status', 'approved'),
       ]);
 
       if (salesRes.success && salesRes.data) {
@@ -138,6 +146,25 @@ export function CashManagementPage() {
         setAllOrgMovements(allMovsRes.data);
       } else {
         setAllOrgMovements([]);
+      }
+
+      if (!marketplaceRes.error && Array.isArray(marketplaceRes.data)) {
+        setMarketplaceApprovedOrders(
+          (marketplaceRes.data as Array<{
+            id: string;
+            total: number | string;
+            payment_method: string;
+            order_status?: string;
+          }>)
+            .filter((o) => o.order_status !== 'cancelled' && o.order_status !== 'refunded')
+            .map((o) => ({
+              id: o.id,
+              total: Number(o.total) || 0,
+              paymentMethod: o.payment_method || 'pix',
+            })),
+        );
+      } else {
+        setMarketplaceApprovedOrders([]);
       }
     } catch {
       // Ignora erro
@@ -411,6 +438,7 @@ export function CashManagementPage() {
         },
         () => {
           void loadActiveSession();
+          void loadAccountTotals();
         }
       )
       .on(
@@ -423,6 +451,32 @@ export function CashManagementPage() {
         },
         () => {
           void loadActiveSession();
+          void loadAccountTotals();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'marketplace_orders',
+          filter: `organization_id=eq.${currentOrganization.id}`,
+        },
+        () => {
+          void loadAccountTotals();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'sales',
+          filter: `organization_id=eq.${currentOrganization.id}`,
+        },
+        () => {
+          void loadActiveSession();
+          void loadAccountTotals();
         }
       )
       .subscribe();
@@ -431,7 +485,7 @@ export function CashManagementPage() {
       clearInterval(interval);
       void supabase.removeChannel(channel);
     };
-  }, [currentOrganization, loadActiveSession]);
+  }, [currentOrganization, loadActiveSession, loadAccountTotals]);
 
   // Handler para Abertura do Caixa Geral (/cash)
   const handleOpenSession = async (e: React.FormEvent) => {
@@ -726,12 +780,23 @@ export function CashManagementPage() {
     ? sessionExpectedMoney
     : lastClosedAmount;
 
-  // 2. PIX Total: total massivo de vendas PIX da empresa
+  // 2. PIX Total: total massivo de vendas PIX da empresa + pedidos PIX aprovados do Marketplace
   const massivePixTotal = useMemo(() => {
-    return allOrgSales
+    const salesPix = allOrgSales
       .filter((s) => s.paymentMethod === 'pix')
       .reduce((acc, s) => acc + (parseFloat(s.total) || 0), 0);
-  }, [allOrgSales]);
+    const marketplacePix = marketplaceApprovedOrders
+      .filter((o) => o.paymentMethod === 'pix')
+      .reduce((acc, o) => acc + o.total, 0);
+    return salesPix + marketplacePix;
+  }, [allOrgSales, marketplaceApprovedOrders]);
+
+  // Boletos aprovados do Marketplace também entram no Saldo em Conta
+  const marketplaceBoletoTotal = useMemo(() => {
+    return marketplaceApprovedOrders
+      .filter((o) => o.paymentMethod === 'boleto')
+      .reduce((acc, o) => acc + o.total, 0);
+  }, [marketplaceApprovedOrders]);
 
   // 3. Cartões (C/D): total massivo de cartões (crédito + débito)
   const massiveCardsTotal = useMemo(() => {
@@ -776,9 +841,13 @@ export function CashManagementPage() {
       .reduce((acc, m) => acc + (parseFloat(m.amount) || 0), 0);
   }, [allOrgMovements]);
 
-  // 6. Saldo em Conta: somando os valores de Pix Total, Cartões (C/D) e Sangrias movidas para a conta, descontando saídas da conta
+  // 6. Saldo em Conta: somando Pix Total (vendas + Marketplace), Cartões (C/D), Boletos Marketplace e Sangrias p/ Conta, descontando saídas da conta
   const massiveAccountBalance =
-    massivePixTotal + massiveCardsTotal + totalSangriasToAccount - totalAccountOutflows;
+    massivePixTotal +
+    massiveCardsTotal +
+    marketplaceBoletoTotal +
+    totalSangriasToAccount -
+    totalAccountOutflows;
 
   const sessionTotalMoneySales = activeSession
     ? parseFloat(activeSession.totalMoney) || 0
