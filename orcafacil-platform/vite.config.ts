@@ -1,7 +1,9 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+import fs from 'node:fs'
 
 /**
  * Injeta uma estrutura semântica pré-renderizada da landing page dentro de #root no HTML de produção
@@ -64,6 +66,102 @@ function seoPrerenderLandingPlugin(): Plugin {
   }
 }
 
+/**
+ * Executa os endpoints serverless de ../api/*.ts localmente durante `vite dev`
+ * para que chamadas `/api/...` em localhost funcionem sem depender de deploy remoto.
+ */
+function devApiMiddlewarePlugin(): Plugin {
+  const apiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../api')
+
+  return {
+    name: 'dev-api-middleware',
+    apply: 'serve',
+    configureServer(server) {
+      const env = loadEnv('development', process.cwd(), '')
+      for (const [k, v] of Object.entries(env)) {
+        if (process.env[k] === undefined) {
+          process.env[k] = v
+        }
+      }
+
+      server.middlewares.use(async (req, res, next) => {
+        const urlStr = req.url || ''
+        if (!urlStr.startsWith('/api/')) {
+          return next()
+        }
+
+        const parsedUrl = new URL(urlStr, 'http://localhost')
+        const relPath = parsedUrl.pathname.replace(/^\/api\//, '').replace(/[^a-zA-Z0-9/_-]/g, '')
+        const targetFile = path.resolve(apiRoot, `${relPath}.ts`)
+
+        if (!targetFile.startsWith(apiRoot) || !fs.existsSync(targetFile)) {
+          res.statusCode = 404
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ error: `API route not found: ${parsedUrl.pathname}` }))
+          return
+        }
+
+        try {
+          const chunks: Buffer[] = []
+          for await (const chunk of req) {
+            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+          }
+          const rawBody = Buffer.concat(chunks).toString('utf8')
+          let parsedBody: unknown = rawBody
+          if (rawBody && req.headers['content-type']?.includes('application/json')) {
+            try {
+              parsedBody = JSON.parse(rawBody)
+            } catch {
+              parsedBody = {}
+            }
+          }
+
+          const query: Record<string, string> = {}
+          parsedUrl.searchParams.forEach((v, k) => {
+            query[k] = v
+          })
+
+          const apiReq = Object.assign(req, { body: parsedBody, query })
+          const apiRes = Object.assign(res, {
+            status(code: number) {
+              res.statusCode = code
+              return apiRes
+            },
+            json(payload: unknown) {
+              if (!res.getHeader('Content-Type')) {
+                res.setHeader('Content-Type', 'application/json')
+              }
+              res.end(JSON.stringify(payload))
+              return apiRes
+            },
+            send(payload: unknown) {
+              if (typeof payload === 'object' && payload !== null && !Buffer.isBuffer(payload)) {
+                return apiRes.json(payload)
+              }
+              res.end(payload)
+              return apiRes
+            },
+          })
+
+          const mod = await server.ssrLoadModule(targetFile)
+          const handler = mod?.default
+          if (typeof handler !== 'function') {
+            res.statusCode = 500
+            res.end(JSON.stringify({ error: 'Invalid API handler' }))
+            return
+          }
+
+          await handler(apiReq, apiRes)
+        } catch (err: any) {
+          res.statusCode = 500
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ error: err?.message || 'Internal dev API error' }))
+        }
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // Restringe a injeção automática de variáveis no bundle exclusivamente ao prefixo VITE_SUPABASE_
@@ -73,6 +171,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    devApiMiddlewarePlugin(),
     seoPrerenderLandingPlugin(),
   ],
   resolve: {
