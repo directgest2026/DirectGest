@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { ChevronDown, LogOut, UserCog, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { supabase } from '@app/config/supabase'
 import { ConfirmActionDialog } from '@shared/components/ConfirmActionDialog'
 import { useAuth } from '@modules/auth/context/AuthContext'
 import { useOrganization } from '@modules/organizations/context/OrganizationContext'
 import { isSystemOwner } from '@shared/utils/system-owner'
 import { SYSTEM_ACCESS_PLAN_NAMES } from '@modules/organizations/services/organization.service'
+import { buildScopedCacheKey, PLAN_INVALIDATION_EVENT, swrCache } from '@shared/lib/swr-cache'
 import {
   isOrganizationInTrial,
   organizationBillingService,
@@ -51,60 +51,58 @@ export function ProfileMenu({
   const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false)
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false)
   const [billingInfo, setBillingInfo] = useState<OrganizationBillingInfo | null>(null)
-  const [fetchedOrgMeta, setFetchedOrgMeta] = useState<{
-    accessPlanId?: string | null
-    trialEndsAt?: string | null
-  } | null>(null)
-  const { currentOrganization, userRole } = useOrganization()
+  const {
+    currentOrganization,
+    userRole,
+    isLoading: isOrgLoading,
+    isRefreshing: isOrgRefreshing,
+  } = useOrganization()
   const { user } = useAuth()
   const isAdmin = userRole === 'owner' || userRole === 'admin' || isSystemOwner(user)
 
-  useEffect(() => {
-    if (!currentOrganization?.id) {
-      setBillingInfo(null)
-      setFetchedOrgMeta(null)
-      return
-    }
-    let isCurrent = true
-
-    void (async () => {
-      try {
-        const { data } = await supabase
-          .from('organizations')
-          .select('access_plan_id, trial_ends_at')
-          .eq('id', currentOrganization.id)
-          .maybeSingle()
-
-        if (isCurrent && data) {
-          setFetchedOrgMeta({
-            accessPlanId: (data as any).access_plan_id ?? null,
-            trialEndsAt: (data as any).trial_ends_at ?? null,
-          })
-        }
-      } catch {
-        // non-blocking
+  const loadBilling = useCallback(
+    async (force = false) => {
+      if (!currentOrganization?.id) {
+        setBillingInfo(null)
+        return
       }
-    })()
+      const cacheKey = buildScopedCacheKey(
+        { userId: user?.id, organizationId: currentOrganization.id },
+        'billing-info',
+      )
+      const info = await swrCache.fetch(
+        cacheKey,
+        () =>
+          organizationBillingService.getBillingInfo({
+            id: currentOrganization.id,
+            name: currentOrganization.name,
+            trialEndsAt: currentOrganization.trialEndsAt,
+          }),
+        { staleTimeMs: 30_000, force },
+      )
+      setBillingInfo(info)
+    },
+    [currentOrganization?.id, currentOrganization?.name, currentOrganization?.trialEndsAt, user?.id],
+  )
 
-    void organizationBillingService
-      .getBillingInfo({
-        id: currentOrganization.id,
-        name: currentOrganization.name,
-        trialEndsAt: currentOrganization.trialEndsAt,
-      })
-      .then((info) => {
-        if (isCurrent) {
-          setBillingInfo(info)
-        }
-      })
-      .catch(() => {
-        // non-blocking
-      })
+  useEffect(() => {
+    let isCurrent = true
+    void loadBilling(false).catch(() => {
+      if (isCurrent) setBillingInfo(null)
+    })
+
+    const handleSync = () => {
+      void loadBilling(true).catch(() => {})
+    }
+    window.addEventListener(PLAN_INVALIDATION_EVENT, handleSync)
+    window.addEventListener('organization-billing-updated', handleSync)
 
     return () => {
       isCurrent = false
+      window.removeEventListener(PLAN_INVALIDATION_EVENT, handleSync)
+      window.removeEventListener('organization-billing-updated', handleSync)
     }
-  }, [currentOrganization?.id, currentOrganization?.name, currentOrganization?.trialEndsAt])
+  }, [loadBilling])
 
   const initials =
     displayName
@@ -115,14 +113,13 @@ export function ProfileMenu({
       .join('')
       .toUpperCase() || 'U'
 
-  const effectiveAccessPlanId =
-    currentOrganization?.accessPlanId || fetchedOrgMeta?.accessPlanId || null
+  const effectiveAccessPlanId = currentOrganization?.accessPlanId || null
   const effectiveAccessPlanName =
     currentOrganization?.accessPlanName ||
     (effectiveAccessPlanId ? SYSTEM_ACCESS_PLAN_NAMES[effectiveAccessPlanId] : null) ||
     null
   const effectiveTrialEndsAt =
-    currentOrganization?.trialEndsAt ?? fetchedOrgMeta?.trialEndsAt ?? billingInfo?.trialEndsAt ?? null
+    currentOrganization?.trialEndsAt ?? billingInfo?.trialEndsAt ?? null
 
   const licenseStatus = calculateCompanyLicenseStatus(
     effectiveTrialEndsAt,
@@ -153,11 +150,13 @@ export function ProfileMenu({
   )
   const shouldShowSubscribeButton = isTrialPeriod && !hasPlan
 
-  const rawPlanName =
-    effectiveAccessPlanName ||
-    billingInfo?.contract?.planName ||
-    'Fiscal'
-  const planName = rawPlanName.replace(/^Plano\s+/i, '').trim() || 'Fiscal'
+  const isPlanLoading = (isOrgLoading || isOrgRefreshing) && !effectiveAccessPlanName
+  const rawPlanName = isPlanLoading
+    ? 'Carregando...'
+    : effectiveAccessPlanName ||
+      billingInfo?.contract?.planName ||
+      (isTrialPeriod ? 'Avaliação' : 'Sem plano')
+  const planName = rawPlanName.replace(/^Plano\s+/i, '').trim() || 'Sem plano'
 
   const { expirationLabel, expirationDate } = (() => {
     if (billingInfo?.isTrial && billingInfo.trialEndsAt) {

@@ -1033,6 +1033,46 @@ export const marketplaceService = {
         return { success: false, error: response.message, code: response.error }
       }
 
+      // Contingência: se a RPC não estiver no schema cache do PostgREST (PGRST202), cria o pedido via endpoint serverless
+      const rpcMsg = (rpcError?.message || '').toLowerCase()
+      const isMissingRpcInSchemaCache =
+        rpcError?.code === 'PGRST202' ||
+        rpcMsg.includes('schema cache') ||
+        rpcMsg.includes('could not find the function')
+
+      if (isMissingRpcInSchemaCache) {
+        try {
+          const apiBase = getApiBaseUrl()
+          const fallbackRes = await fetch(`${apiBase}/api/marketplace/create-checkout-order`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(params),
+          })
+          const fallbackData = await fallbackRes.json().catch(() => ({}))
+          if (fallbackRes.ok && fallbackData?.success && fallbackData?.order) {
+            return { success: true, data: fallbackData.order as MarketplaceOrderCreated }
+          }
+          if (fallbackData?.error) {
+            return {
+              success: false,
+              error: fallbackData.error,
+              code: fallbackData.code,
+            }
+          }
+        } catch (fallbackErr) {
+          logger.warn('Fallback de criação de pedido indisponível', {
+            error: fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr),
+          })
+        }
+
+        return {
+          success: false,
+          error:
+            'A estrutura de pedidos do Marketplace ainda não foi aplicada no banco de dados Supabase (migration 00144).',
+          code: 'MARKETPLACE_MIGRATION_PENDING',
+        }
+      }
+
       return {
         success: false,
         error: rpcError?.message || 'Não foi possível criar o pedido no Marketplace.',

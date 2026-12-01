@@ -1,6 +1,6 @@
-import { useState, useEffect, type SyntheticEvent } from 'react'
+import { useState, useEffect, useRef, type SyntheticEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check, X, CheckCircle2 } from 'lucide-react'
+import { Check, X, CheckCircle2, Trash2 } from 'lucide-react'
 import { useAuth } from '@modules/auth/context/AuthContext'
 import { authService } from '../services/auth.service'
 import { termsAcceptanceService } from '@shared/services/terms-acceptance.service'
@@ -61,10 +61,12 @@ export function ProfilePage() {
     refreshProfile,
     refreshUser,
   } = useAuth()
+  const avatarInputRef = useRef<HTMLInputElement>(null)
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [avatarMessage, setAvatarMessage] = useState('')
   const [avatarError, setAvatarError] = useState('')
   const [isAvatarLoading, setIsAvatarLoading] = useState(false)
+  const [isRemovingAvatar, setIsRemovingAvatar] = useState(false)
   const [isSuccessForcedChange, setIsSuccessForcedChange] = useState(false)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -136,12 +138,37 @@ export function ProfilePage() {
     if (result.success) {
       await refreshProfile()
       setAvatarFile(null)
+      if (avatarInputRef.current) {
+        avatarInputRef.current.value = ''
+      }
       setAvatarMessage('Foto do perfil atualizada com sucesso.')
     } else {
       setAvatarError(result.error)
     }
 
     setIsAvatarLoading(false)
+  }
+
+  const handleRemoveAvatar = async () => {
+    if (!user) return
+
+    setAvatarError('')
+    setAvatarMessage('')
+    setIsRemovingAvatar(true)
+
+    const result = await authService.removeAvatar(user.id)
+    if (result.success) {
+      await refreshProfile()
+      setAvatarFile(null)
+      if (avatarInputRef.current) {
+        avatarInputRef.current.value = ''
+      }
+      setAvatarMessage('Foto do perfil removida. A logo padrão do Direct Gest foi restaurada.')
+    } else {
+      setAvatarError(result.error)
+    }
+
+    setIsRemovingAvatar(false)
   }
 
   const handleUpdatePassword = async (e: SyntheticEvent<HTMLFormElement>) => {
@@ -405,6 +432,7 @@ export function ProfilePage() {
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Input
+                  ref={avatarInputRef}
                   label="Selecionar foto"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -420,11 +448,26 @@ export function ProfilePage() {
                   onClick={() => {
                     void handleUpdateAvatar()
                   }}
-                  disabled={!avatarFile}
+                  disabled={!avatarFile || isRemovingAvatar}
                   isLoading={isAvatarLoading}
                 >
                   Salvar foto
                 </Button>
+                {profile?.avatarUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      void handleRemoveAvatar()
+                    }}
+                    disabled={isAvatarLoading}
+                    isLoading={isRemovingAvatar}
+                    className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Remover foto
+                  </Button>
+                )}
               </div>
               {avatarError && (
                 <p role="alert" className="text-sm text-red-600">

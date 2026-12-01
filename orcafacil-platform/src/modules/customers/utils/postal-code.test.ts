@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { formatPostalAddress, formatPostalCode, lookupPostalAddress } from './postal-code'
+import {
+  formatPostalAddress,
+  formatPostalCode,
+  lookupPostalAddress,
+  parseFormattedAddress,
+} from './postal-code'
 
 describe('formatPostalCode', () => {
   it('formata o CEP e limita a oito dígitos', () => {
@@ -51,5 +56,33 @@ describe('lookupPostalAddress', () => {
 
     await expect(lookupPostalAddress('12345')).rejects.toThrow('CEP com 8 dígitos')
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('parseFormattedAddress', () => {
+  it('separa logradouro, bairro, cidade e UF do formato padrão', () => {
+    expect(
+      parseFormattedAddress('Rua Nossa Senhora da Conceição, Morro da Mina, Conselheiro Lafaiete - MG'),
+    ).toEqual({
+      street: 'Rua Nossa Senhora da Conceição',
+      addressNumber: '',
+      complement: '',
+      neighborhood: 'Morro da Mina',
+      city: 'Conselheiro Lafaiete',
+      state: 'MG',
+    })
+  })
+
+  it('separa todos os campos do formato completo de checkout', () => {
+    expect(
+      parseFormattedAddress('Rua das Flores, nº 123 (Apto 4) - Centro, São Paulo/sp'),
+    ).toEqual({
+      street: 'Rua das Flores',
+      addressNumber: '123',
+      complement: 'Apto 4',
+      neighborhood: 'Centro',
+      city: 'São Paulo',
+      state: 'SP',
+    })
   })
 })

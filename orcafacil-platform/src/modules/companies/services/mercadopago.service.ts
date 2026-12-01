@@ -133,7 +133,15 @@ export const mercadopagoService = {
         }
 
         try {
-          localStorage.setItem(MP_LOCAL_STORAGE_SETTINGS_KEY, JSON.stringify(settings))
+          // LGPD / Segurança: nunca persistir segredos (accessToken, webhookSecret) em localStorage
+          localStorage.setItem(
+            MP_LOCAL_STORAGE_SETTINGS_KEY,
+            JSON.stringify({
+              ...settings,
+              accessToken: '',
+              webhookSecret: '',
+            }),
+          )
         } catch {
           // ignore
         }

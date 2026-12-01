@@ -5,6 +5,18 @@ const DEVICE_TOKEN_KEY = 'cs_device_session_token'
 const HEARTBEAT_INTERVAL_MS = 55000 // A cada 55 segundos atualiza heartbeat online (dentro da janela de 90s, reduzindo Egress)
 
 /**
+ * Gera um identificador opaco não-reversível para evitar persistir e-mail em texto claro no localStorage (LGPD).
+ */
+function hashAccountIdentifier(email: string): string {
+  const clean = email.trim().toLowerCase()
+  let hash = 5381
+  for (let i = 0; i < clean.length; i += 1) {
+    hash = (hash * 33) ^ clean.charCodeAt(i)
+  }
+  return `acct_${(hash >>> 0).toString(16)}`
+}
+
+/**
  * Obtém ou gera o token único de dispositivo/navegador.
  * Armazenado em localStorage para que TODAS as abas normais do mesmo navegador
  * compartilhem a mesma sessão de máquina (permitindo multitelas, espelhamento, etc.).
@@ -55,8 +67,9 @@ export const userSessionService = {
       const rawLocal = localStorage.getItem('cs_active_user_session')
       if (rawLocal) {
         const local = JSON.parse(rawLocal)
+        const currentHash = hashAccountIdentifier(cleanEmail)
         if (
-          local.email === cleanEmail &&
+          (local.accountHash === currentHash || local.email === cleanEmail) &&
           local.sessionToken &&
           local.sessionToken !== currentToken
         ) {
@@ -112,10 +125,10 @@ export const userSessionService = {
     const nowIso = new Date().toISOString()
     const cleanEmail = email.trim().toLowerCase()
 
-    // 1. Grava no localStorage para presença imediata no mesmo cliente/navegador
+    // 1. Grava no localStorage para presença imediata no mesmo cliente/navegador (sem e-mail em texto claro)
     try {
       localStorage.setItem('cs_active_user_session', JSON.stringify({
-        email: cleanEmail,
+        accountHash: hashAccountIdentifier(cleanEmail),
         sessionToken: token,
         orgId: orgId || null,
         lastHeartbeat: nowIso,

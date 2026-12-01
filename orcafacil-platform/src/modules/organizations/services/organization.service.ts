@@ -50,20 +50,41 @@ export const organizationService = {
         // Ignora silenciosamente se a RPC ainda não estiver criada no banco remoto
       }
 
-      // 2. Sempre consulta a tabela organizations para obter todos os campos atualizados, incluindo pdv_background_url e access_plan_id
+      // 2. Consulta planos ativos em paralelo para resolver nomes de planos customizados
+      const planNamesMap: Record<string, string> = { ...SYSTEM_ACCESS_PLAN_NAMES }
+      const plansPromise = Promise.resolve(
+        supabase.from('access_plans').select('id, name'),
+      )
+        .then(({ data: planRows }) => {
+          if (Array.isArray(planRows)) {
+            for (const row of planRows as Array<{ id?: string; name?: string }>) {
+              if (row?.id && row?.name) {
+                planNamesMap[row.id] = row.name
+              }
+            }
+          }
+        })
+        .catch(() => {
+          // fallback para SYSTEM_ACCESS_PLAN_NAMES
+        })
+
+      // 3. Sempre consulta a tabela organizations para obter todos os campos atualizados, incluindo pdv_background_url e access_plan_id
       let data: any[] | null = null
-      const resWithTrial = await supabase
-        .from('organizations')
-        .select('id, name, slug, is_active, trial_ends_at, pdv_background_url, access_plan_id, created_at')
-        .order('created_at', { ascending: true })
+      const [resWithTrial] = await Promise.all([
+        supabase
+          .from('organizations')
+          .select('id, name, slug, is_active, trial_ends_at, pdv_background_url, access_plan_id, created_at')
+          .order('created_at', { ascending: true }),
+        plansPromise,
+      ])
 
       if (!resWithTrial.error && resWithTrial.data && resWithTrial.data.length > 0) {
         data = resWithTrial.data as any
       } else {
-        // Fallback resiliente se a consulta com trial_ends_at/access_plan_id falhar
+        // Fallback resiliente se a consulta com trial_ends_at falhar, preservando access_plan_id
         const fallbackWithStatus = await supabase
           .from('organizations')
-          .select('id, name, slug, is_active, pdv_background_url, created_at')
+          .select('id, name, slug, is_active, pdv_background_url, access_plan_id, created_at')
           .order('created_at', { ascending: true })
 
         if (!fallbackWithStatus.error && fallbackWithStatus.data && fallbackWithStatus.data.length > 0) {
@@ -82,7 +103,7 @@ export const organizationService = {
           if (!data || data.length === 0) {
             const fallbackBasic = await supabase
               .from('organizations')
-              .select('id, name, slug, created_at')
+              .select('id, name, slug, access_plan_id, created_at')
               .order('created_at', { ascending: true })
 
             if (!fallbackBasic.error && fallbackBasic.data && fallbackBasic.data.length > 0) {
@@ -105,7 +126,7 @@ export const organizationService = {
           const planId = org.access_plan_id ?? null
           const planName =
             org.access_plan_name ??
-            (planId ? SYSTEM_ACCESS_PLAN_NAMES[planId] ?? null : null)
+            (planId ? planNamesMap[planId] ?? null : null)
 
           return {
             id: org.id,

@@ -29,6 +29,7 @@ import {
 import {
   formatPostalCode,
   lookupPostalAddress,
+  parseFormattedAddress,
 } from '@modules/customers/utils/postal-code'
 import { MarketplaceCartProvider, useMarketplaceCart } from '../context/MarketplaceCartContext'
 import { MarketplaceHeader } from '../components/MarketplaceHeader'
@@ -98,20 +99,50 @@ function CheckoutContent({
     if (!authenticatedCustomer) return
     const cleanDoc = (authenticatedCustomer.document || '').replace(/[.\-/ ]/g, '')
     const docType = cleanDoc.length > 11 ? 'company' : 'individual'
+    const parsedAddr = parseFormattedAddress(authenticatedCustomer.address)
+
+    const initialStreet = authenticatedCustomer.street || parsedAddr.street || ''
+    const initialNumber = authenticatedCustomer.addressNumber || parsedAddr.addressNumber || ''
+    const initialComplement = authenticatedCustomer.complement || parsedAddr.complement || ''
+    const initialNeighborhood =
+      authenticatedCustomer.neighborhood || parsedAddr.neighborhood || ''
+    const initialCity = authenticatedCustomer.city || parsedAddr.city || ''
+    const initialState = authenticatedCustomer.state || parsedAddr.state || ''
+    const cleanCep = (authenticatedCustomer.postalCode || '').replace(/\D/g, '')
 
     setBuyerName(authenticatedCustomer.name || '')
     setBuyerDocument(formatCustomerDocument(cleanDoc, docType))
     setBuyerEmail(authenticatedCustomer.email || '')
     setBuyerPhone(authenticatedCustomer.phone ? formatPhoneNumber(authenticatedCustomer.phone) : '')
-    setBuyerPostalCode(
-      authenticatedCustomer.postalCode ? formatPostalCode(authenticatedCustomer.postalCode) : '',
-    )
-    setBuyerStreet(authenticatedCustomer.street || authenticatedCustomer.address || '')
-    setBuyerNumber(authenticatedCustomer.addressNumber || '')
-    setBuyerComplement(authenticatedCustomer.complement || '')
-    setBuyerNeighborhood(authenticatedCustomer.neighborhood || '')
-    setBuyerCity(authenticatedCustomer.city || '')
-    setBuyerState(authenticatedCustomer.state || '')
+    setBuyerPostalCode(cleanCep ? formatPostalCode(cleanCep) : '')
+    setBuyerStreet(initialStreet)
+    setBuyerNumber(initialNumber)
+    setBuyerComplement(initialComplement)
+    setBuyerNeighborhood(initialNeighborhood)
+    setBuyerCity(initialCity)
+    setBuyerState(initialState)
+
+    // Se algum campo estruturado ainda estiver vazio e houver CEP válido, completa via consulta de CEP
+    if (
+      cleanCep.length === 8 &&
+      (!initialStreet || !initialNeighborhood || !initialCity || !initialState)
+    ) {
+      let active = true
+      void lookupPostalAddress(cleanCep)
+        .then((addr) => {
+          if (!active) return
+          if (!initialStreet && addr.street) setBuyerStreet(addr.street)
+          if (!initialNeighborhood && addr.neighborhood) setBuyerNeighborhood(addr.neighborhood)
+          if (!initialCity && addr.city) setBuyerCity(addr.city)
+          if (!initialState && addr.state) setBuyerState(addr.state)
+        })
+        .catch(() => {
+          // Mantém os campos já preenchidos se a consulta falhar
+        })
+      return () => {
+        active = false
+      }
+    }
   }, [authenticatedCustomer])
 
   useEffect(() => {

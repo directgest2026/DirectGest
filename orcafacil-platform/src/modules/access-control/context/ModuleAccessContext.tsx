@@ -13,6 +13,11 @@ import type { InventoryAccessLevel } from '@shared/types/common'
 import { logger } from '@shared/lib/logger'
 import { companyManagementService } from '@modules/companies/services/company-management.service'
 import { isSystemOwner } from '@shared/utils/system-owner'
+import {
+  buildScopedCacheKey,
+  PLAN_INVALIDATION_EVENT,
+  swrCache,
+} from '@shared/lib/swr-cache'
 
 interface ModuleAccessContextType {
   allModules: PlatformModule[]
@@ -50,101 +55,138 @@ export function ModuleAccessProvider({ children }: { children: ReactNode }) {
   const targetKey = `${currentOrganization?.id ?? 'none'}:${user?.id ?? 'none'}:${userRole ?? 'none'}`
   const isLoading = loadedOrgKey !== targetKey
 
-  const loadAccess = useCallback(async () => {
-    // 1. Carrega catálogo geral de módulos
-    const catResult = await moduleAccessService.getAllModules()
-    if (catResult.success) {
-      setAllModules(catResult.data)
-    }
-
-    // 2. Carrega concessões da organização atual
-    if (currentOrganization) {
-      const grantResult = await moduleAccessService.getOrganizationModules(currentOrganization.id)
-      if (grantResult.success) {
-        setGrantedModules(grantResult.data)
-      } else {
+  const loadAccess = useCallback(
+    async (options?: { force?: boolean }) => {
+      if (!user) {
         setGrantedModules([])
-      }
-
-      const orgModules = await companyManagementService.getCompanyModules(currentOrganization.id)
-      setOrgAllowedDashboardModules(orgModules)
-
-      // 3. Se for usuário com papel 'member', carrega permissões específicas de módulos atribuídas pelo administrador
-      if (user && userRole === 'member') {
-        const { data: memberPerms, error: memberModulesError } = await supabase
-          .from('organization_member_modules')
-          .select('module_code')
-          .eq('organization_id', currentOrganization.id)
-          .eq('user_id', user.id)
-
-        if (memberModulesError) {
-          logger.error('Erro ao carregar permissões de módulos do membro', memberModulesError)
-          setMemberAllowedModules([])
-        } else {
-          setMemberAllowedModules(memberPerms.map((p) => p.module_code as ModuleCode))
-        }
-
-        const { data: dashboardPerms, error: dashboardModulesError } = await supabase
-          .from('organization_member_dashboard_modules')
-          .select('module_code')
-          .eq('organization_id', currentOrganization.id)
-          .eq('user_id', user.id)
-
-        if (dashboardModulesError) {
-          logger.error('Erro ao carregar permissões dos cartões no Supabase', dashboardModulesError)
-          setMemberAllowedDashboardModules([])
-        } else {
-          setMemberAllowedDashboardModules(
-            dashboardPerms.map((p) => p.module_code as DashboardModuleCode),
-          )
-        }
-
-        // 4. Carrega nível de acesso específico ao estoque
-        try {
-          const response = await supabase
-            .from('organization_members')
-            .select('inventory_access_level' as never)
-            .eq('organization_id', currentOrganization.id)
-            .eq('user_id', user.id)
-            .maybeSingle()
-
-          const memberRecord = response.data as { inventory_access_level?: number | null } | null
-
-          if (response.error) {
-            logger.error('Erro ao consultar nível de acesso ao estoque no Supabase', response.error)
-            setInventoryAccessLevel(1)
-          } else if (
-            memberRecord?.inventory_access_level === 1 ||
-            memberRecord?.inventory_access_level === 2 ||
-            memberRecord?.inventory_access_level === 3
-          ) {
-            setInventoryAccessLevel(memberRecord.inventory_access_level)
-          } else {
-            setInventoryAccessLevel(3)
-          }
-        } catch (error) {
-          logger.error('Exceção ao consultar nível de acesso ao estoque no Supabase', error)
-          setInventoryAccessLevel(1)
-        }
-      } else {
-        // Proprietários e administradores mantêm acesso total aos cartões e nível 3.
         setMemberAllowedModules([])
+        setOrgAllowedDashboardModules([])
         setMemberAllowedDashboardModules([])
         setInventoryAccessLevel(3)
+        setLoadedOrgKey(targetKey)
+        return
       }
-    } else {
-      setGrantedModules([])
-      setMemberAllowedModules([])
-      setMemberAllowedDashboardModules([])
-      setInventoryAccessLevel(3)
-    }
-    setLoadedOrgKey(targetKey)
-    setLoadedOrgKey(targetKey)
-  }, [currentOrganization, targetKey, user, userRole])
+
+      const accessCacheKey = buildScopedCacheKey(
+        { userId: user.id, organizationId: currentOrganization?.id },
+        `module-access:${userRole ?? 'none'}`,
+      )
+
+      const snapshot = await swrCache.fetch(
+        accessCacheKey,
+        async () => {
+          const catResult = await moduleAccessService.getAllModules()
+          const nextAllModules = catResult.success ? catResult.data : PLATFORM_MODULES_CATALOG
+
+          if (!currentOrganization) {
+            return {
+              allModules: nextAllModules,
+              grantedModules: [] as GrantedModule[],
+              orgAllowedDashboardModules: [] as DashboardModuleCode[],
+              memberAllowedModules: [] as ModuleCode[],
+              memberAllowedDashboardModules: [] as DashboardModuleCode[],
+              inventoryAccessLevel: 3 as InventoryAccessLevel,
+            }
+          }
+
+          const [grantResult, orgModules] = await Promise.all([
+            moduleAccessService.getOrganizationModules(currentOrganization.id),
+            companyManagementService.getCompanyModules(currentOrganization.id),
+          ])
+
+          const nextGranted = grantResult.success ? grantResult.data : []
+          let nextMemberModules: ModuleCode[] = []
+          let nextMemberDashboardModules: DashboardModuleCode[] = []
+          let nextInventoryLevel: InventoryAccessLevel = 3
+
+          if (userRole === 'member') {
+            const [memberRes, dashboardRes, invRes] = await Promise.all([
+              supabase
+                .from('organization_member_modules')
+                .select('module_code')
+                .eq('organization_id', currentOrganization.id)
+                .eq('user_id', user.id),
+              supabase
+                .from('organization_member_dashboard_modules')
+                .select('module_code')
+                .eq('organization_id', currentOrganization.id)
+                .eq('user_id', user.id),
+              supabase
+                .from('organization_members')
+                .select('inventory_access_level' as never)
+                .eq('organization_id', currentOrganization.id)
+                .eq('user_id', user.id)
+                .maybeSingle(),
+            ])
+
+            if (memberRes.error) {
+              logger.error('Erro ao carregar permissões de módulos do membro', memberRes.error)
+            } else {
+              nextMemberModules = memberRes.data.map((p) => p.module_code as ModuleCode)
+            }
+
+            if (dashboardRes.error) {
+              logger.error('Erro ao carregar permissões dos cartões no Supabase', dashboardRes.error)
+            } else {
+              nextMemberDashboardModules = dashboardRes.data.map(
+                (p) => p.module_code as DashboardModuleCode,
+              )
+            }
+
+            const memberRecord = invRes.data as { inventory_access_level?: number | null } | null
+            if (invRes.error) {
+              logger.error('Erro ao consultar nível de acesso ao estoque no Supabase', invRes.error)
+              nextInventoryLevel = 1
+            } else if (
+              memberRecord?.inventory_access_level === 1 ||
+              memberRecord?.inventory_access_level === 2 ||
+              memberRecord?.inventory_access_level === 3
+            ) {
+              nextInventoryLevel = memberRecord.inventory_access_level
+            }
+          }
+
+          return {
+            allModules: nextAllModules,
+            grantedModules: nextGranted,
+            orgAllowedDashboardModules: orgModules,
+            memberAllowedModules: nextMemberModules,
+            memberAllowedDashboardModules: nextMemberDashboardModules,
+            inventoryAccessLevel: nextInventoryLevel,
+          }
+        },
+        { staleTimeMs: 30_000, force: options?.force ?? false },
+      )
+
+      setAllModules(snapshot.allModules)
+      setGrantedModules(snapshot.grantedModules)
+      setOrgAllowedDashboardModules(snapshot.orgAllowedDashboardModules)
+      setMemberAllowedModules(snapshot.memberAllowedModules)
+      setMemberAllowedDashboardModules(snapshot.memberAllowedDashboardModules)
+      setInventoryAccessLevel(snapshot.inventoryAccessLevel)
+      setLoadedOrgKey(targetKey)
+    },
+    [currentOrganization, targetKey, user, userRole],
+  )
 
   useEffect(() => {
-    void Promise.resolve().then(loadAccess)
+    void Promise.resolve().then(() => loadAccess())
   }, [loadAccess])
+
+  useEffect(() => {
+    const handleInvalidate = () => {
+      if (user?.id) {
+        swrCache.invalidateByPrefix(`u:${user.id}:`)
+      }
+      void loadAccess({ force: true })
+    }
+    window.addEventListener(PLAN_INVALIDATION_EVENT, handleInvalidate)
+    window.addEventListener('organization-billing-updated', handleInvalidate)
+    return () => {
+      window.removeEventListener(PLAN_INVALIDATION_EVENT, handleInvalidate)
+      window.removeEventListener('organization-billing-updated', handleInvalidate)
+    }
+  }, [user?.id, loadAccess])
 
   /**
    * Avalia se a organização atual e o usuário específico têm acesso ativo a determinado módulo.
@@ -296,7 +338,7 @@ export function ModuleAccessProvider({ children }: { children: ReactNode }) {
         canAccess,
         canAccessDashboardModule,
         canAccessSubFeature,
-        refreshAccess: loadAccess,
+        refreshAccess: () => loadAccess({ force: true }),
       }}
     >
       {children}

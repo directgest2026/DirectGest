@@ -10,6 +10,53 @@ const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const AUTH_CONNECTION_ERROR =
   'Não foi possível conectar ao serviço de autenticação. Verifique a URL do Supabase e sua conexão com a internet.'
 
+let inFlightRefreshPromise: Promise<{
+  session: Session | null
+  isTransientError: boolean
+}> | null = null
+
+export function isTransientAuthError(error: unknown): boolean {
+  if (!error) return false
+  if (error instanceof TypeError) return true
+  const errObj = error as { name?: string; message?: string; status?: number }
+  const name = (errObj.name || '').toLowerCase()
+  const message = (errObj.message || '').toLowerCase()
+  const status = errObj.status
+
+  if (name === 'authretryablefetcherror' || name === 'aborterror') return true
+  if (typeof status === 'number' && (status === 0 || status === 408 || status === 429 || status >= 500)) {
+    return true
+  }
+
+  return (
+    message.includes('failed to fetch') ||
+    message.includes('networkerror') ||
+    message.includes('network request failed') ||
+    message.includes('load failed') ||
+    message.includes('timeout') ||
+    message.includes('timed out')
+  )
+}
+
+export function isInvalidSessionError(error: unknown): boolean {
+  if (!error) return false
+  const errObj = error as { name?: string; message?: string; status?: number }
+  const name = (errObj.name || '').toLowerCase()
+  const message = (errObj.message || '').toLowerCase()
+  const status = errObj.status
+
+  if (name === 'authsessionmissingerror') return true
+  if (status === 401 || status === 403) return true
+
+  return (
+    message.includes('invalid refresh token') ||
+    message.includes('refresh_token_not_found') ||
+    message.includes('session_not_found') ||
+    message.includes('user from sub claim in jwt does not exist') ||
+    message.includes('invalid jwt')
+  )
+}
+
 function getSignInErrorMessage(error: Pick<Error, 'name' | 'message'>): string {
   if (error.name === 'AuthRetryableFetchError') {
     return AUTH_CONNECTION_ERROR
@@ -296,6 +343,42 @@ export const authService = {
   },
 
   /**
+   * Remove a foto do perfil do usuário autenticado, restaurando a logo padrão.
+   */
+  async removeAvatar(userId: UUID): Promise<ServiceResult<void>> {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ avatar_path: null })
+        .eq('id', userId)
+        .select('id')
+        .maybeSingle()
+
+      if (error || !data) {
+        logger.error('Falha ao remover foto do perfil', error ?? 'Perfil não encontrado')
+        return { success: false, error: 'Não foi possível remover a foto do perfil.' }
+      }
+
+      // Limpeza melhor-esforço no Storage (a política RLS pode não permitir DELETE)
+      const avatarPath = `${userId}/avatar`
+      const { error: storageError } = await supabase.storage
+        .from(PROFILE_AVATARS_BUCKET)
+        .remove([avatarPath])
+
+      if (storageError) {
+        logger.warn('Não foi possível excluir arquivo antigo do avatar no storage', {
+          message: storageError.message,
+        })
+      }
+
+      return { success: true, data: undefined }
+    } catch (err) {
+      logger.error('Erro inesperado ao remover foto do perfil', err)
+      return { success: false, error: 'Ocorreu um erro ao remover a foto do perfil.' }
+    }
+  },
+
+  /**
    * Obtém a sessão atual.
    */
   async getSession(): Promise<Session | null> {
@@ -304,6 +387,115 @@ export const authService = {
       return data.session
     } catch {
       return null
+    }
+  },
+
+  /**
+   * Renova a sessão atual com controle de concorrência (single-flight).
+   * Múltiplas chamadas simultâneas aguardam a mesma requisição de refresh,
+   * evitando race conditions com rotação de refresh token.
+   */
+  async refreshSessionSingleFlight(): Promise<{
+    session: Session | null
+    isTransientError: boolean
+  }> {
+    if (inFlightRefreshPromise) {
+      return inFlightRefreshPromise
+    }
+
+    inFlightRefreshPromise = (async () => {
+      try {
+        const { data, error } = await supabase.auth.refreshSession()
+        if (error) {
+          const transient = isTransientAuthError(error) && !isInvalidSessionError(error)
+          logger.warn('Falha ao renovar sessão', {
+            message: error.message,
+            transient,
+          })
+          return { session: null, isTransientError: transient }
+        }
+        return { session: data.session ?? null, isTransientError: false }
+      } catch (err) {
+        const transient = isTransientAuthError(err)
+        logger.warn('Exceção ao renovar sessão', {
+          error: err instanceof Error ? err.message : String(err),
+          transient,
+        })
+        return { session: null, isTransientError: transient }
+      } finally {
+        inFlightRefreshPromise = null
+      }
+    })()
+
+    return inFlightRefreshPromise
+  },
+
+  /**
+   * Valida a sessão inicial ou em foco sem deslogar em falhas transitórias de rede.
+   */
+  async validateSessionResilient(): Promise<{
+    session: Session | null
+    user: User | null
+    isTransientError: boolean
+  }> {
+    const localSession = await this.getSession()
+    if (!localSession) {
+      return { session: null, user: null, isTransientError: false }
+    }
+
+    let activeSession = localSession
+    const expiresAtMs = (localSession.expires_at ?? 0) * 1000
+    const isExpiringSoon = expiresAtMs > 0 && expiresAtMs - Date.now() < 60_000
+
+    if (isExpiringSoon) {
+      const refreshed = await this.refreshSessionSingleFlight()
+      if (refreshed.session) {
+        activeSession = refreshed.session
+      } else if (refreshed.isTransientError) {
+        return {
+          session: localSession,
+          user: localSession.user ?? null,
+          isTransientError: true,
+        }
+      } else {
+        return { session: null, user: null, isTransientError: false }
+      }
+    }
+
+    try {
+      const { data, error } = await supabase.auth.getUser()
+      if (error) {
+        if (isTransientAuthError(error) && !isInvalidSessionError(error)) {
+          logger.warn('Falha transitória ao validar usuário; mantendo sessão local', {
+            message: error.message,
+          })
+          return {
+            session: activeSession,
+            user: activeSession.user ?? null,
+            isTransientError: true,
+          }
+        }
+        return { session: null, user: null, isTransientError: false }
+      }
+
+      const verifiedUser = data.user ?? activeSession.user ?? null
+      return {
+        session: verifiedUser ? { ...activeSession, user: verifiedUser } : activeSession,
+        user: verifiedUser,
+        isTransientError: false,
+      }
+    } catch (err) {
+      if (isTransientAuthError(err)) {
+        logger.warn('Erro de rede ao validar sessão; mantendo sessão local', {
+          error: err instanceof Error ? err.message : String(err),
+        })
+        return {
+          session: activeSession,
+          user: activeSession.user ?? null,
+          isTransientError: true,
+        }
+      }
+      return { session: null, user: null, isTransientError: false }
     }
   },
 

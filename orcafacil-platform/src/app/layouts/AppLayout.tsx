@@ -20,6 +20,7 @@ import { suggestionService } from '@modules/suggestions/services/suggestion.serv
 import { formatUnreadSuggestionCount } from '@modules/suggestions/utils/suggestion.utils'
 import { siteAccessTrackerService } from '@shared/services/site-access-tracker.service'
 import { userSessionService } from '@shared/services/user-session.service'
+import { dispatchPlanInvalidation } from '@shared/lib/swr-cache'
 import {
   LayoutDashboard,
   FileSpreadsheet,
@@ -41,12 +42,14 @@ import {
   Home,
   AlertTriangle,
   Store,
+  RefreshCw,
 } from 'lucide-react'
 
 export function AppLayout({ children }: { children: ReactNode }) {
-  const { user, profile, signOut } = useAuth()
-  const { currentOrganization } = useOrganization()
-  const { canAccess, canAccessDashboardModule } = useModuleAccess()
+  const { user, profile, signOut, revalidateSession } = useAuth()
+  const { currentOrganization, isRefreshing: isOrgRefreshing, reloadOrganizations } = useOrganization()
+  const { canAccess, canAccessDashboardModule, refreshAccess } = useModuleAccess()
+  const [isHeaderSyncing, setIsHeaderSyncing] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const isDashboard = location.pathname === '/'
@@ -56,25 +59,39 @@ export function AppLayout({ children }: { children: ReactNode }) {
     void siteAccessTrackerService.trackCurrentVisit(location.pathname)
   }, [location.pathname])
 
+  const heartbeatConfirmedRef = useRef(false)
+  const signOutRef = useRef(signOut)
+  signOutRef.current = signOut
+  const navigateRef = useRef(navigate)
+  navigateRef.current = navigate
+
   // Heartbeat de sessão ativa para manter presença online e controle de login simultâneo
   useEffect(() => {
-    if (!user?.email) return
-
-    const sendHeartbeat = () => {
-      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
-      void userSessionService.heartbeat(user.email!, currentOrganization?.id)
+    if (!user?.email) {
+      heartbeatConfirmedRef.current = false
+      return
     }
 
-    sendHeartbeat()
-    const interval = setInterval(sendHeartbeat, userSessionService.getHeartbeatInterval())
+    let isMounted = true
+    const sendHeartbeat = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+      await userSessionService.heartbeat(user.email!, currentOrganization?.id)
+      if (isMounted) {
+        heartbeatConfirmedRef.current = true
+      }
+    }
+
+    void sendHeartbeat()
+    const interval = setInterval(() => void sendHeartbeat(), userSessionService.getHeartbeatInterval())
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        sendHeartbeat()
+        void sendHeartbeat()
       }
     }
     document.addEventListener('visibilitychange', handleVisibility)
 
     return () => {
+      isMounted = false
       clearInterval(interval)
       document.removeEventListener('visibilitychange', handleVisibility)
     }
@@ -85,9 +102,19 @@ export function AppLayout({ children }: { children: ReactNode }) {
     if (!user?.email || user.email.toLowerCase() === 'adm@adm.com') return
 
     const currentToken = userSessionService.getToken()
+    let isExpelling = false
 
-    // 1. Verificação de contingência (a expulsão instantânea ocorre via Supabase Realtime)
+    const expelDuplicateSession = async () => {
+      if (isExpelling) return
+      isExpelling = true
+      await signOutRef.current()
+      alert('Sua conta foi conectada em outro computador ou navegador. Esta sessão foi encerrada.')
+      navigateRef.current('/login', { replace: true })
+    }
+
+    // 1. Verificação de contingência (aguarda confirmação do heartbeat inicial para evitar race condition)
     const checkActiveSession = async () => {
+      if (!heartbeatConfirmedRef.current || isExpelling) return
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
       try {
         const { data, error } = await supabase
@@ -97,16 +124,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
           .maybeSingle()
 
         if (!error && data && data.session_token && data.session_token !== currentToken) {
-          await signOut()
-          alert('Sua conta foi conectada em outro computador ou navegador. Esta sessão foi encerrada.')
-          navigate('/login', { replace: true })
+          await expelDuplicateSession()
         }
       } catch {
         // Ignora erro de rede momentâneo
       }
     }
 
-    const initialTimer = setTimeout(() => void checkActiveSession(), 1500)
+    const initialTimer = setTimeout(() => void checkActiveSession(), 3500)
     // Contingência leve a cada 60s (Realtime cuida da expulsão imediata)
     const interval = setInterval(() => void checkActiveSession(), 60000)
     const handleVisibility = () => {
@@ -128,13 +153,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
           filter: `email=eq.${user.email.toLowerCase()}`,
         },
         (payload: any) => {
+          if (!heartbeatConfirmedRef.current) return
           const newToken = payload.new?.session_token
           if (newToken && newToken !== currentToken) {
-            void (async () => {
-              await signOut()
-              alert('Sua conta foi conectada em outro computador ou navegador. Esta sessão foi encerrada.')
-              navigate('/login', { replace: true })
-            })()
+            void expelDuplicateSession()
           }
         },
       )
@@ -146,7 +168,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', handleVisibility)
       void supabase.removeChannel(channel)
     }
-  }, [user?.email, user?.id, navigate, signOut])
+  }, [user?.email, user?.id])
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null)
@@ -823,6 +845,34 @@ export function AppLayout({ children }: { children: ReactNode }) {
               >
                 <Home aria-hidden="true" className="h-4 w-4" />
               </Link>
+
+              <button
+                type="button"
+                aria-label="Sincronizar dados do plano e sessão"
+                title="Atualizar plano, permissões e sessão"
+                disabled={isHeaderSyncing || isOrgRefreshing}
+                onClick={() => {
+                  if (isHeaderSyncing) return
+                  setIsHeaderSyncing(true)
+                  dispatchPlanInvalidation({
+                    organizationId: currentOrganization?.id,
+                    reason: 'manual-sync',
+                  })
+                  void Promise.all([
+                    revalidateSession({ force: true }),
+                    reloadOrganizations({ force: true }),
+                    refreshAccess(),
+                  ]).finally(() => {
+                    setIsHeaderSyncing(false)
+                  })
+                }}
+                className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg border border-sky-200/80 dark:border-slate-800 bg-white/80 dark:bg-[#111827] text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors hover:bg-white dark:hover:bg-slate-800 shadow-2xs disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw
+                  aria-hidden="true"
+                  className={`h-4 w-4 ${isHeaderSyncing || isOrgRefreshing ? 'animate-spin text-blue-600 dark:text-blue-400' : ''}`}
+                />
+              </button>
 
               <HeaderNotificationsButton />
 

@@ -172,7 +172,6 @@ BEGIN
     FROM public.organization_members om
     WHERE om.organization_id = p_org_id
       AND om.user_id = v_user_id
-      AND COALESCE(om.is_active, TRUE) = TRUE
       AND (
         om.role IN ('owner', 'admin')
         OR 'MOD-07' = ANY(COALESCE(om.allowed_modules, ARRAY[]::TEXT[]))
@@ -245,7 +244,6 @@ CREATE POLICY "Admins da empresa gerenciam config MP do Marketplace"
       FROM public.organization_members om
       WHERE om.organization_id = organization_mercadopago_settings.organization_id
         AND om.user_id = auth.uid()
-        AND COALESCE(om.is_active, TRUE) = TRUE
     )
   )
   WITH CHECK (
@@ -254,7 +252,6 @@ CREATE POLICY "Admins da empresa gerenciam config MP do Marketplace"
       FROM public.organization_members om
       WHERE om.organization_id = organization_mercadopago_settings.organization_id
         AND om.user_id = auth.uid()
-        AND COALESCE(om.is_active, TRUE) = TRUE
     )
   );
 

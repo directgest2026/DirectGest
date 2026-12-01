@@ -24,7 +24,12 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children, hideLayout = false }: ProtectedRouteProps) {
   const { user, isLoading, signOut, mustChangePassword } = useAuth()
-  const { currentOrganization, userRole, reloadOrganizations } = useOrganization()
+  const {
+    currentOrganization,
+    userRole,
+    isLoading: isOrgLoading,
+    reloadOrganizations,
+  } = useOrganization()
   const navigate = useNavigate()
   const { setInsideSystem } = useTheme()
   const location = useLocation()
@@ -121,6 +126,7 @@ export function ProtectedRoute({ children, hideLayout = false }: ProtectedRouteP
   )
   const isTrialExpired = Boolean(
     !isLoading &&
+      !isOrgLoading &&
       user &&
       currentOrganization &&
       currentOrganization.isActive !== false &&
