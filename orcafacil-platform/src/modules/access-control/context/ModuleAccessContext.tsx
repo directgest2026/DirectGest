@@ -184,6 +184,16 @@ export function ModuleAccessProvider({ children }: { children: ReactNode }) {
   const canAccessDashboardModule = (moduleCode: DashboardModuleCode): boolean => {
     if (!currentOrganization) return false
 
+    // Marketplace (MOD-13) só é exibido quando estiver explicitamente habilitado no plano da empresa
+    if (moduleCode === 'MOD-13') {
+      const orgHasMarketplaceInPlan = orgAllowedDashboardModules.some(
+        (code) => code === 'MOD-13' || (typeof code === 'string' && code.startsWith('MOD-13_')),
+      )
+      if (!orgHasMarketplaceInPlan) {
+        return false
+      }
+    }
+
     // Apenas o Proprietário do Sistema visualiza todos os módulos incondicionalmente.
     // Administradores e funcionários respeitam rigorosamente os módulos liberados para a empresa pelo Proprietário.
     if (!isSystemOwner(user)) {

@@ -230,7 +230,7 @@ export function ProfileMenu({
           aria-label="Meu Perfil"
           className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80 cursor-pointer"
         >
-          <span className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-950 text-xs font-bold text-blue-800 dark:text-blue-300 ring-2 ring-white dark:ring-slate-800 shadow-2xs overflow-hidden">
+          <span className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-900 ring-2 ring-slate-200 dark:ring-slate-700 shadow-2xs overflow-hidden">
             {avatarUrl ? (
               <img
                 src={avatarUrl}
@@ -238,7 +238,11 @@ export function ProfileMenu({
                 className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              initials
+              <img
+                src="/directgest-mark.png"
+                alt="Direct Gest"
+                className="h-full w-full object-contain p-1"
+              />
             )}
           </span>
           <span className="hidden sm:flex flex-col min-w-0 text-left">
@@ -262,7 +266,7 @@ export function ProfileMenu({
         >
           {/* TOPO CENTRALIZADO: FOTO DO USUÁRIO, NOME, EMAIL, PLANO E DATA */}
           <div className="flex flex-col items-center px-6 pt-6 pb-5 text-center">
-            <div className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-blue-100 dark:bg-blue-950 text-xl font-bold text-blue-800 dark:text-blue-300 ring-2 ring-slate-200 dark:ring-slate-700 shadow-2xs">
+            <div className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white dark:bg-slate-900 ring-2 ring-slate-200 dark:ring-slate-700 shadow-2xs">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
@@ -270,7 +274,11 @@ export function ProfileMenu({
                   className="h-full w-full rounded-full object-cover"
                 />
               ) : (
-                initials
+                <img
+                  src="/directgest-mark.png"
+                  alt="Direct Gest"
+                  className="h-full w-full object-contain p-2"
+                />
               )}
             </div>
 

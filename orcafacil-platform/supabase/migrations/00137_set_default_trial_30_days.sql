@@ -23,7 +23,7 @@ CREATE OR REPLACE FUNCTION public.admin_register_company_with_admin(
   p_address_neighborhood TEXT DEFAULT NULL,
   p_address_city TEXT DEFAULT NULL,
   p_address_state TEXT DEFAULT NULL,
-  p_address_postal_code TEXT DEFAULT NULL
+  p_address_postal_code TEXT DEFAULT NULL 
 )
 RETURNS JSONB
 SECURITY DEFINER

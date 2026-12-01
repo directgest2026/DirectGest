@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useOrganization } from '@modules/organizations/context/OrganizationContext'
 import { MarketplaceHeader } from '../components/MarketplaceHeader'
 import { ProductCard } from '../components/ProductCard'
@@ -115,43 +115,86 @@ function MarketplaceStorefrontContent({
       />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div
-          className="relative overflow-hidden rounded-3xl p-6 sm:p-10 text-white shadow-xl mb-8"
-          style={{
-            background: bannerImageUrl
-              ? `linear-gradient(135deg, ${primaryColor}ee 0%, #0f172acc 100%), url(${bannerImageUrl}) center/cover no-repeat`
-              : `linear-gradient(135deg, ${primaryColor} 0%, #1e1b4b 100%)`,
-          }}
-        >
-          <div className="relative z-10 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white mb-3 border border-white/20">
-              <Store className="h-3.5 w-3.5" />
-              {bannerBadge}
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight">
-              {bannerTitle}
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-white/90 leading-relaxed">
-              {bannerSubtitle}
-            </p>
-            {whatsappHref && (
-              <div className="mt-5">
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition"
+        {bannerImageUrl ? (
+          <div className="overflow-hidden rounded-3xl bg-white border border-gray-200 shadow-lg mb-8">
+            <div className="w-full bg-slate-950">
+              <img
+                src={bannerImageUrl}
+                alt={`Banner de ${displayStoreName}`}
+                className="w-full max-h-[340px] object-cover object-center block"
+              />
+            </div>
+            <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="max-w-3xl">
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold mb-2.5"
+                  style={{
+                    backgroundColor: `${primaryColor}18`,
+                    color: primaryColor,
+                  }}
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Atendimento via WhatsApp</span>
-                </a>
+                  <Store className="h-3.5 w-3.5" />
+                  {bannerBadge}
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                  {bannerTitle}
+                </h2>
+                <p className="mt-1.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+                  {bannerSubtitle}
+                </p>
               </div>
-            )}
+              {whatsappHref && (
+                <div className="shrink-0">
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>Atendimento via WhatsApp</span>
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
-          <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 opacity-10 pointer-events-none">
-            <ShoppingBag className="w-80 h-80" />
+        ) : (
+          <div
+            className="relative overflow-hidden rounded-3xl p-6 sm:p-10 text-white shadow-xl mb-8 min-h-[200px] sm:min-h-[250px] flex items-center"
+            style={{
+              background: `linear-gradient(135deg, ${primaryColor} 0%, #0f294a 100%)`,
+            }}
+          >
+            <div className="relative z-10 max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white mb-3 border border-white/20">
+                <Store className="h-3.5 w-3.5" />
+                {bannerBadge}
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-black tracking-tight">
+                {bannerTitle}
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-white/90 leading-relaxed">
+                {bannerSubtitle}
+              </p>
+              {whatsappHref && (
+                <div className="mt-5">
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>Atendimento via WhatsApp</span>
+                  </a>
+                </div>
+              )}
+            </div>
+            <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 opacity-10 pointer-events-none">
+              <ShoppingBag className="w-80 h-80" />
+            </div>
           </div>
-        </div>
+        )}
 
         {categories.length > 0 && (
           <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
@@ -381,10 +424,11 @@ function MarketplaceStorefrontContent({
 
 export function MarketplacePage() {
   const [searchParams] = useSearchParams()
+  const { storeSlug: routeSlugParam } = useParams<{ storeSlug?: string }>()
   const { currentOrganization } = useOrganization()
 
   const orgParam = searchParams.get('org')
-  const slugParam = searchParams.get('slug')
+  const slugParam = routeSlugParam || searchParams.get('slug')
 
   const [storeInfo, setStoreInfo] = useState<StoreInfo | null>(null)
   const [products, setProducts] = useState<MarketplaceProduct[]>([])
@@ -398,8 +442,8 @@ export function MarketplacePage() {
       setIsLoading(true)
       setLoadError('')
 
-      const targetOrgId = orgParam || currentOrganization?.id || null
       const targetSlug = slugParam || null
+      const targetOrgId = targetSlug ? null : orgParam || currentOrganization?.id || null
 
       const storeResult = await marketplaceService.getStoreInfo(targetOrgId, targetSlug)
 

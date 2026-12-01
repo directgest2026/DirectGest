@@ -115,6 +115,86 @@ function getApiBaseUrl(): string {
   return ''
 }
 
+export const RESERVED_STORE_SLUGS = new Set([
+  'login',
+  'logout',
+  'register',
+  'cadastrar-empresa',
+  'dashboard',
+  'admin',
+  'marketplace',
+  'orcafacil',
+  'cash',
+  'agenda',
+  'migration',
+  'settings',
+  'planos',
+  'modulos',
+  'apresentacao',
+  'site',
+  'privacy',
+  'politica-de-privacidade',
+  'terms',
+  'forgot-password',
+  'reset-password',
+  'pix-checkout',
+  'portal',
+  'api',
+  'assets',
+])
+
+export function normalizeStoreSlug(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-\s]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export function validateStoreSlugFormat(raw: string): {
+  valid: boolean
+  normalized: string
+  error?: string
+} {
+  const normalized = normalizeStoreSlug(raw)
+  if (!normalized) {
+    return { valid: false, normalized: '', error: 'Informe um nome para o link da sua loja.' }
+  }
+  if (normalized.length < 3) {
+    return {
+      valid: false,
+      normalized,
+      error: 'O nome da loja deve ter pelo menos 3 caracteres.',
+    }
+  }
+  if (normalized.length > 40) {
+    return {
+      valid: false,
+      normalized,
+      error: 'O nome da loja deve ter no máximo 40 caracteres.',
+    }
+  }
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalized)) {
+    return {
+      valid: false,
+      normalized,
+      error: 'Use apenas letras minúsculas, números e hífen (sem espaços ou acentos).',
+    }
+  }
+  if (RESERVED_STORE_SLUGS.has(normalized)) {
+    return {
+      valid: false,
+      normalized,
+      error: 'Este nome é reservado pelo sistema. Escolha outro nome para a sua loja.',
+    }
+  }
+  return { valid: true, normalized }
+}
+
 export const marketplaceService = {
   /**
    * Obtém informações da loja/organização para cabeçalho, status do pagamento online, identificação e customização da vitrine
@@ -260,6 +340,184 @@ export const marketplaceService = {
         success: true,
         data: normalizeStoreCustomization(getCachedStoreCustomization(orgId), null),
       }
+    }
+  },
+
+  /**
+   * Valida formato, palavras reservadas e disponibilidade do nome/slug da loja no banco
+   */
+  async checkStoreSlugAvailability(
+    orgId: UUID,
+    rawSlug: string,
+  ): Promise<
+    ServiceResult<{
+      available: boolean
+      normalized: string
+      isCurrentOwner: boolean
+      message: string
+    }>
+  > {
+    const check = validateStoreSlugFormat(rawSlug)
+    if (!check.valid) {
+      return {
+        success: true,
+        data: {
+          available: false,
+          normalized: check.normalized,
+          isCurrentOwner: false,
+          message: check.error || 'Nome de loja inválido.',
+        },
+      }
+    }
+
+    const normalized = check.normalized
+    try {
+      const { data: rpcData, error: rpcError } = await supabase.rpc('public_marketplace_get_store_info', {
+        p_org_id: null,
+        p_slug: normalized,
+      })
+
+      const response = rpcData as { success?: boolean; organization?: { id?: string } } | null
+      if (!rpcError && response) {
+        if (response.success && response.organization?.id) {
+          if (response.organization.id === orgId) {
+            return {
+              success: true,
+              data: {
+                available: true,
+                normalized,
+                isCurrentOwner: true,
+                message: 'Este já é o link ativo da sua loja.',
+              },
+            }
+          }
+          return {
+            success: true,
+            data: {
+              available: false,
+              normalized,
+              isCurrentOwner: false,
+              message: 'Este nome já está em uso por outra loja. Escolha outro nome.',
+            },
+          }
+        }
+        return {
+          success: true,
+          data: {
+            available: true,
+            normalized,
+            isCurrentOwner: false,
+            message: 'Nome disponível! Você pode usar este link para a sua loja.',
+          },
+        }
+      }
+
+      // Fallback direto na tabela organizations
+      const { data: existing, error: queryError } = await supabase
+        .from('organizations')
+        .select('id')
+        .eq('slug', normalized)
+        .maybeSingle()
+
+      if (queryError) {
+        return { success: false, error: 'Não foi possível validar o nome da loja agora.' }
+      }
+      if (existing && existing.id !== orgId) {
+        return {
+          success: true,
+          data: {
+            available: false,
+            normalized,
+            isCurrentOwner: false,
+            message: 'Este nome já está em uso por outra loja. Escolha outro nome.',
+          },
+        }
+      }
+      return {
+        success: true,
+        data: {
+          available: true,
+          normalized,
+          isCurrentOwner: existing?.id === orgId,
+          message:
+            existing?.id === orgId
+              ? 'Este já é o link ativo da sua loja.'
+              : 'Nome disponível! Você pode usar este link para a sua loja.',
+        },
+      }
+    } catch (err) {
+      logger.error('Erro ao validar slug da loja', err)
+      return { success: false, error: 'Erro inesperado ao validar o nome da loja.' }
+    }
+  },
+
+  /**
+   * Salva o nome/slug personalizado da loja em organizations.slug
+   */
+  async saveStoreSlug(orgId: UUID, rawSlug: string): Promise<ServiceResult<{ slug: string }>> {
+    const availability = await this.checkStoreSlugAvailability(orgId, rawSlug)
+    if (!availability.success) {
+      return { success: false, error: availability.error }
+    }
+    if (!availability.data.available) {
+      return { success: false, error: availability.data.message }
+    }
+
+    const slug = availability.data.normalized
+    try {
+      // 1. Tenta via RPC SECURITY DEFINER (funciona para owner, admin, MOD-07, MOD-13 e superadmin)
+      const { data: rpcData, error: rpcError } = await supabase.rpc('org_update_marketplace_slug', {
+        p_org_id: orgId,
+        p_slug: slug,
+      })
+
+      if (!rpcError && rpcData) {
+        const res = rpcData as { success?: boolean; slug?: string; message?: string }
+        if (res.success) {
+          return { success: true, data: { slug: res.slug || slug } }
+        }
+        return {
+          success: false,
+          error: res.message || 'Não foi possível salvar o link da loja.',
+        }
+      }
+
+      // 2. Fallback direto na tabela organizations verificando se a linha foi realmente atualizada
+      const { data: updatedRows, error } = await supabase
+        .from('organizations')
+        .update({ slug })
+        .eq('id', orgId)
+        .select('id, slug')
+
+      if (error) {
+        if (error.code === '23505') {
+          return {
+            success: false,
+            error: 'Este nome já está em uso por outra loja. Escolha outro nome.',
+          }
+        }
+        logger.error('Erro ao salvar slug da loja', error)
+        return {
+          success: false,
+          error:
+            error.message && /desenvolvimento|teste|slug/i.test(error.message)
+              ? 'Esta empresa de desenvolvimento tem o slug interno protegido. Aplique a migration 00148 no Supabase para salvar o link personalizado do Marketplace (marketplace_slug).'
+              : error.message || 'Não foi possível salvar o link da loja.',
+        }
+      }
+
+      if (!updatedRows || updatedRows.length === 0) {
+        return {
+          success: false,
+          error:
+            'Sem permissão para alterar o slug diretamente. Aplique a migration 00148 no Supabase ou entre como administrador da empresa.',
+        }
+      }
+
+      return { success: true, data: { slug: updatedRows[0].slug || slug } }
+    } catch (err) {
+      logger.error('Exceção ao salvar slug da loja', err)
+      return { success: false, error: 'Erro inesperado ao salvar o link da loja.' }
     }
   },
 

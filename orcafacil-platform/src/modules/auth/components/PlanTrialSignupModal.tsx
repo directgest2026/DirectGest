@@ -161,25 +161,25 @@ export function PlanTrialSignupModal({
     }
   }, [isOpen, user])
 
-  if (!isOpen || !currentPlan) return null
-
-  const planPrice = currentPlan.monthlyPrice ?? 149.9
-
   const trialEndDate = useMemo(() => {
     const d = new Date()
     d.setMonth(d.getMonth() + 1)
     return d
   }, [])
 
-  const todayFormatted = new Date().toLocaleDateString('pt-BR')
-  const trialEndFormatted = trialEndDate.toLocaleDateString('pt-BR')
-
   const includedMainModules = useMemo(() => {
-    const codeSet = new Set(currentPlan.modules)
+    const codeSet = new Set(currentPlan?.modules ?? [])
     return ALL_PLATFORM_DASHBOARD_MODULES.filter(
       (mod) => codeSet.has(mod.code) || mod.subFeatures.some((s) => codeSet.has(s.code)),
     )
   }, [currentPlan])
+
+  if (!isOpen || !currentPlan) return null
+
+  const planPrice = currentPlan.monthlyPrice ?? 149.9
+
+  const todayFormatted = new Date().toLocaleDateString('pt-BR')
+  const trialEndFormatted = trialEndDate.toLocaleDateString('pt-BR')
 
   const handleDocumentChange = (raw: string) => {
     const formatted = formatCpfOrCnpj(raw)

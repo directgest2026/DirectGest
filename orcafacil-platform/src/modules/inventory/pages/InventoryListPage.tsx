@@ -74,7 +74,12 @@ function formatPrice(value: string) {
 
 export function InventoryListPage() {
   const { currentOrganization } = useOrganization()
-  const { canEditInventoryProduct, canCreateInventoryProduct } = useModuleAccess()
+  const {
+    canEditInventoryProduct,
+    canCreateInventoryProduct,
+    canAccessDashboardModule,
+  } = useModuleAccess()
+  const canUseMarketplace = canAccessDashboardModule('MOD-13')
   const navigate = useNavigate()
   const [items, setItems] = useState<InventoryItem[]>([])
   const [loadedOrganizationId, setLoadedOrganizationId] = useState<string | null>(null)
@@ -456,7 +461,7 @@ export function InventoryListPage() {
                           <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700">
                             Cód. #{item.sku || '—'}
                           </span>
-                          {item.availableInStore && (
+                          {canUseMarketplace && item.availableInStore && (
                             <span
                               className="shrink-0 inline-flex items-center gap-1 rounded-md border border-purple-200 bg-purple-50 px-2 py-0.5 text-xs font-bold text-purple-700"
                               title="Disponibilizado no Marketplace"

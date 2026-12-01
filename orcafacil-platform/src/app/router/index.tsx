@@ -776,6 +776,12 @@ export const router = createBrowserRouter([
     ),
   },
 
+  // Link personalizado da loja pública (ex.: directgest.vercel.app/nome-da-loja)
+  {
+    path: '/:storeSlug',
+    element: <MarketplacePage />,
+  },
+
   // Redirecionamento padrão para rotas não encontradas
   {
     path: '*',

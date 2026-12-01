@@ -23,6 +23,9 @@ export function MarketplaceHeader({
 }: MarketplaceHeaderProps) {
   const { itemCount, total, authenticatedCustomer, logoutCustomer } = useMarketplaceCart()
 
+  const storeHomePath = storeInfo?.slug
+    ? `/${storeInfo.slug}`
+    : `/marketplace${storeInfo?.id ? `?org=${storeInfo.id}` : ''}`
   const storeQuery = storeInfo?.id ? `?org=${storeInfo.id}` : ''
   const custom = storeInfo?.customization
   const primaryColor = custom?.primaryColor || '#7c3aed'
@@ -36,7 +39,7 @@ export function MarketplaceHeader({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 sm:h-20 items-center justify-between gap-3 sm:gap-4">
           {/* Logo / Nome da Loja */}
-          <Link to={`/marketplace${storeQuery}`} className="flex items-center gap-3 min-w-0 group">
+          <Link to={storeHomePath} className="flex items-center gap-3 min-w-0 group">
             {displayLogo ? (
               <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl border border-gray-200 bg-white p-1 shadow-xs overflow-hidden group-hover:scale-105 transition">
                 <img

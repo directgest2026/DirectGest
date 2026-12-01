@@ -20,9 +20,11 @@ import {
   AlertCircle,
   Copy,
   Check,
+  Link2,
 } from 'lucide-react'
 import { useOrganization } from '@modules/organizations/context/OrganizationContext'
 import { useAuth } from '@modules/auth/context/AuthContext'
+import { isSystemOwner } from '@shared/utils/system-owner'
 import { useModuleAccess } from '@modules/access-control/context/ModuleAccessContext'
 import { formatCurrency } from '@shared/utils/monetary'
 import { formatPhoneNumber } from '@shared/utils/phone'
@@ -38,11 +40,13 @@ import {
   type MarketplaceAdminIndicators,
 } from '../types/marketplace'
 import { marketplaceOrdersService } from '../services/marketplace-orders.service'
+import { marketplaceService } from '../services/marketplace.service'
 import {
   MarketplaceOrderDetailsModal,
   getOrderStatusBadgeClass,
   getPaymentStatusBadgeClass,
 } from '../components/MarketplaceOrderDetailsModal'
+import { StoreLinkAndBannerModal } from '../components/StoreLinkAndBannerModal'
 
 const INITIAL_INDICATORS: MarketplaceAdminIndicators = {
   totalOrders: 0,
@@ -88,9 +92,25 @@ export function MarketplaceAdminPage() {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
+  const [showStoreLinkModal, setShowStoreLinkModal] = useState(false)
+  const [storeSlug, setStoreSlug] = useState<string>(currentOrganization?.slug || '')
 
   const organizationId = currentOrganization?.id || ''
   const actorName = profile?.displayName || user?.email || 'Administrador'
+
+  useEffect(() => {
+    setStoreSlug(currentOrganization?.slug || '')
+    if (!organizationId) return
+    let active = true
+    void marketplaceService.getStoreInfo(organizationId).then((res) => {
+      if (active && res.success && res.data?.slug) {
+        setStoreSlug(res.data.slug)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [organizationId, currentOrganization?.slug])
 
   const isOwnerOrAdmin = userRole === 'owner' || userRole === 'admin'
   const canManageOrders =
@@ -103,9 +123,26 @@ export function MarketplaceAdminPage() {
   const canConfigureMercadoPago =
     (isOwnerOrAdmin || canAccessDashboardModule('MOD-07')) && canAccessDashboardModule('MOD-13')
 
-  const publicStorePath = organizationId
-    ? `/marketplace?org=${organizationId}`
-    : '/marketplace'
+  const isDeveloperOwner = isSystemOwner(user)
+  const isLocalhost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  const canUseLocalStore = isLocalhost && isDeveloperOwner
+
+  const publicStorePath = storeSlug
+    ? `/${storeSlug}`
+    : organizationId
+      ? `/marketplace?org=${organizationId}`
+      : '/marketplace'
+
+  const effectiveOrigin = canUseLocalStore
+    ? window.location.origin
+    : 'https://directgest.vercel.app'
+  const currentHostLabel = canUseLocalStore
+    ? window.location.host
+    : 'directgest.vercel.app'
+
+  const publicStoreDisplayUrl = `${effectiveOrigin}${publicStorePath}`
 
   const loadOrdersData = async () => {
     if (!organizationId) return
@@ -196,11 +233,7 @@ export function MarketplaceAdminPage() {
   )
 
   const handleCopyPublicStoreLink = () => {
-    const fullUrl =
-      typeof window !== 'undefined'
-        ? `${window.location.origin}${publicStorePath}`
-        : publicStorePath
-    void navigator.clipboard.writeText(fullUrl)
+    void navigator.clipboard.writeText(publicStoreDisplayUrl)
     setCopiedStoreUrl(true)
     setTimeout(() => setCopiedStoreUrl(false), 2500)
   }
@@ -244,29 +277,52 @@ export function MarketplaceAdminPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => setShowStoreLinkModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5820D] hover:bg-[#D96B00] px-4 py-2 text-xs font-bold text-white shadow-sm transition cursor-pointer"
+            >
+              <Link2 className="w-3.5 h-3.5" />
+              <span>Link da Loja</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleCopyPublicStoreLink}
               className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/70 dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition cursor-pointer"
+              title={publicStoreDisplayUrl}
             >
               {copiedStoreUrl ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" /> Link da Loja Copiado!
+                  <Check className="w-3.5 h-3.5 text-emerald-600" /> Link Copiado!
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" /> Copiar Link da Loja Virtual
+                  <Copy className="w-3.5 h-3.5" />{' '}
+                  {storeSlug ? `${currentHostLabel}/${storeSlug}` : 'Copiar Link da Loja Virtual'}
                 </>
               )}
             </button>
 
-            <Link
-              to={publicStorePath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition"
-            >
-              <span>Abrir Loja Virtual Pública</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
+            {canUseLocalStore ? (
+              <Link
+                to={publicStorePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition"
+              >
+                <span>Abrir Loja Virtual Pública</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            ) : (
+              <a
+                href={publicStoreDisplayUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition"
+              >
+                <span>Abrir Loja Virtual Pública</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
 
             {canConfigureMercadoPago && (
               <>
@@ -929,6 +985,15 @@ export function MarketplaceAdminPage() {
         canCancelOrders={canCancelOrders}
         onClose={() => setSelectedOrderId(null)}
         onOrderUpdated={() => void loadOrdersData()}
+      />
+
+      <StoreLinkAndBannerModal
+        isOpen={showStoreLinkModal}
+        organizationId={organizationId}
+        organizationName={currentOrganization?.name || 'Minha Loja'}
+        currentSlug={storeSlug}
+        onClose={() => setShowStoreLinkModal(false)}
+        onSlugSaved={(newSlug) => setStoreSlug(newSlug)}
       />
     </div>
   )

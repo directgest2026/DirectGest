@@ -383,7 +383,7 @@ export function ProfilePage() {
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-xl font-bold text-blue-800">
+            <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white shadow-2xs">
               {profile?.avatarUrl ? (
                 <img
                   src={profile.avatarUrl}
@@ -391,13 +391,11 @@ export function ProfilePage() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                profile?.displayName
-                  ?.trim()
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((part) => part[0])
-                  .join('')
-                  .toUpperCase() || 'U'
+                <img
+                  src="/directgest-mark.png"
+                  alt="Direct Gest"
+                  className="h-full w-full object-contain p-2"
+                />
               )}
             </span>
             <div className="space-y-3">

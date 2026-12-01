@@ -274,13 +274,13 @@ export function OrganizationSettingsPage() {
   const [memberPasswordResetMessage, setMemberPasswordResetMessage] = useState('')
 
   const canManageMembers = userRole === 'owner' || userRole === 'admin' || isSystemOwner(user)
+  const effectiveOrgModulesForPlan =
+    selectedOrgModules.length > 0 ? selectedOrgModules : orgAllowedDashboardModules
+  const hasPlanMarketplace = effectiveOrgModulesForPlan.some(
+    (code) => code === 'MOD-13' || (typeof code === 'string' && code.startsWith('MOD-13_')),
+  )
   const canAccessMarketplacePlan =
-    isSystemOwner(user) ||
-    canAccessDashboardModule('MOD-13') ||
-    selectedOrgModules.includes('MOD-13') ||
-    selectedOrgModules.some((code) => typeof code === 'string' && code.startsWith('MOD-13_')) ||
-    orgAllowedDashboardModules.includes('MOD-13') ||
-    orgAllowedDashboardModules.some((code) => typeof code === 'string' && code.startsWith('MOD-13_'))
+    hasPlanMarketplace && (isSystemOwner(user) || canAccessDashboardModule('MOD-13'))
   const canResetMemberPassword = userRole === 'admin'
 
   const effectiveManageableOrgs = useMemo(() => {
@@ -761,7 +761,7 @@ export function OrganizationSettingsPage() {
           Personalização do Sistema
         </button>
 
-        {canManageMembers && (
+        {canManageMembers && canAccessMarketplacePlan && (
           <button
             type="button"
             onClick={() => handleTabChange('marketplace-customization')}
@@ -810,14 +810,14 @@ export function OrganizationSettingsPage() {
       {activeTab === 'customization' ? (
         <div className="space-y-6">
           <SystemCustomizationSection />
-          {currentOrganization && (
+          {currentOrganization && canAccessMarketplacePlan && (
             <OrganizationMarketplaceCustomizationSection
               organization={currentOrganization}
               canEdit={canManageMembers}
             />
           )}
         </div>
-      ) : activeTab === 'marketplace-customization' && currentOrganization ? (
+      ) : activeTab === 'marketplace-customization' && currentOrganization && canAccessMarketplacePlan ? (
         <OrganizationMarketplaceCustomizationSection
           organization={currentOrganization}
           canEdit={canManageMembers}

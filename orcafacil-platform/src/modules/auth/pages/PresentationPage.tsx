@@ -430,21 +430,43 @@ export function PresentationPage() {
             <div className="text-center lg:text-left">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#F5820D]/20 bg-white/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0F294A] shadow-xs backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-[#F5820D]" />
-                Sistema de Gestão
+                Sistema de Gestão Completo • ERP + PDV + Loja Virtual
               </span>
 
-              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#0F294A] sm:text-5xl lg:text-[3.4rem] leading-[1.1]">
+              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#0F294A] sm:text-5xl lg:text-[3.2rem] leading-[1.1]">
                 Controle{' '}
                 <span className="bg-gradient-to-r from-[#F5820D] to-[#F5820D] bg-clip-text text-transparent">
-                  financeiro, estoque e vendas
+                  vendas, PDV, estoque, O.S., financeiro e loja virtual
                 </span>{' '}
                 em um único sistema.
               </h1>
 
               <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#334155]">
-                Gerencie toda a sua empresa de forma simples, rápida e inteligente. ERP em nuvem com
-                gestão financeira, controle de caixa, dashboard gerencial e relatórios estratégicos.
+                Centralize toda a operação da sua empresa em nuvem: Frente de Caixa (PDV), controle
+                de estoque com importação de XML, orçamentos com aprovação online, ordens de serviço,
+                agenda, gestão financeira completa e Marketplace próprio com pagamento via Pix e
+                Boleto.
               </p>
+
+              {/* Módulos e Recursos em Destaque */}
+              <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                {[
+                  'Frente de Caixa (PDV)',
+                  'Loja Virtual & Marketplace',
+                  'Orçamentos & Ordens de Serviço',
+                  'Estoque & Importação XML',
+                  'Financeiro, Caixa & Boletos',
+                  'CRM, Agenda & Relatórios',
+                ].map((feature) => (
+                  <span
+                    key={feature}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-3 py-1 text-xs font-semibold text-[#0F294A] shadow-2xs"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F5820D]" />
+                    {feature}
+                  </span>
+                ))}
+              </div>
 
               {/* Botão de Ação */}
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
@@ -502,8 +524,9 @@ export function PresentationPage() {
               ERP completo para pequenas e médias empresas
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#334155]">
-              Financeiro, caixa, estoque, vendas, dashboard gerencial e relatórios estratégicos em uma
-              única plataforma em nuvem.
+              PDV, vendas, loja virtual com Pix/Boleto, estoque com XML, orçamentos, ordens de
+              serviço, clientes, agenda, caixa, financeiro e relatórios estratégicos em uma única
+              plataforma em nuvem.
             </p>
           </div>
 
@@ -632,9 +655,9 @@ export function PresentationPage() {
                       }`}
                     >
                       <img
-                        src="/showcase-pdv-venda.jpg"
+                        src="/showcase-pdv-venda.png"
                         alt="Tela de Frente de Caixa PDV do sistema comercial Direct Gest — Sistema de Gestão com leitor de código de barras, carrinho de vendas e finalização de pagamento"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-contain bg-white"
                         loading="lazy"
                       />
                     </div>

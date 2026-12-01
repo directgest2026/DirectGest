@@ -100,16 +100,18 @@ interface ContractFormModalProps {
   existingCompanies?: ManagedCompany[]
 }
 
-export function ContractFormModal({
-  isOpen,
+export function ContractFormModal(props: ContractFormModalProps) {
+  if (!props.isOpen) return null
+  return <ContractFormModalContent {...props} />
+}
+
+function ContractFormModalContent({
   onClose,
   onSuccess,
   initialContract,
   prefillCompany,
   existingCompanies = [],
 }: ContractFormModalProps) {
-  if (!isOpen) return null
-
   const isEditing = Boolean(initialContract?.id)
 
   // Seleção rápida de empresa cadastrada
