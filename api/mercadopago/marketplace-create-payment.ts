@@ -230,9 +230,16 @@ export default async function handler(req: any, res: any) {
         mpData.cause?.[0]?.description ||
         `Não foi possível gerar a cobrança via ${method === 'boleto' ? 'Boleto' : 'Pix'} no Mercado Pago.`
 
-      if (JSON.stringify(mpData).includes('Unauthorized use of live credentials')) {
+      const rawMpJson = JSON.stringify(mpData)
+      if (rawMpJson.includes('Unauthorized use of live credentials')) {
         friendlyError =
           'As credenciais de Produção do Mercado Pago desta loja ainda não foram ativadas no painel Mercado Pago Developers, ou pertencem a um usuário de teste.'
+      } else if (
+        rawMpJson.includes('without key enabled for QR') ||
+        rawMpJson.includes('Collector user without key')
+      ) {
+        friendlyError =
+          'A conta do Mercado Pago desta empresa não possui uma Chave PIX cadastrada/habilitada para gerar QR Code. Acesse a conta do Mercado Pago vinculada ao Access Token, cadastre e ative uma Chave PIX (ou utilize credenciais de Produção de uma conta com PIX ativo).'
       }
 
       return res.status(mpRes.status).json({
