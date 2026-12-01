@@ -253,7 +253,7 @@ export function MarketplaceCheckoutModal({
               </h2>
               <p className="text-xs text-gray-500">
                 {step === 'identification' && 'Informe seu CPF para consultar ou iniciar seu pedido'}
-                {step === 'register' && 'Preencha seus dados para vincular seu pedido no OrçaFácil'}
+                {step === 'register' && 'Preencha seus dados para vincular seu pedido no Direct Gest'}
                 {step === 'confirmation' && 'Revise os dados antes de gerar a Ordem de Compra oficial'}
                 {step === 'success' && 'Sua solicitação foi registrada com sucesso'}
               </p>
@@ -739,7 +739,7 @@ export function MarketplaceCheckoutModal({
 
               {/* Informação sobre o fluxo */}
               <div className="rounded-xl bg-blue-50/80 p-3 text-xs text-blue-900 leading-relaxed border border-blue-100">
-                📌 <strong>Status Inicial:</strong> O pedido será registrado no sistema OrçaFácil com o status <em>Aguardando análise</em>. A empresa entrará em contato para validação de entrega e pagamento. O estoque não sofrerá baixa definitiva até a conclusão comercial.
+                📌 <strong>Status Inicial:</strong> O pedido será registrado no sistema Direct Gest com o status <em>Aguardando análise</em>. A empresa entrará em contato para validação de entrega e pagamento. O estoque não sofrerá baixa definitiva até a conclusão comercial.
               </div>
 
               {/* Botões de Ação */}

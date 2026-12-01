@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import {
   X,
   BookOpen,
@@ -45,14 +45,14 @@ const STEP_SUMMARIES = [
 
 const CHECKLIST_ITEMS = [
   'Minha conta Mercado Pago está criada e ativa.',
-  'A aplicação do OrçaFácil foi criada.',
+  'A aplicação do Direct Gest foi criada.',
   'Estou utilizando credenciais de produção.',
   'Copiei o Access Token.',
   'Copiei a Public Key.',
   'Configurei a URL do Webhook.',
   'Selecionei os eventos corretos.',
   'Copiei a assinatura secreta.',
-  'Preenchi os campos correspondentes no OrçaFácil.',
+  'Preenchi os campos correspondentes no Direct Gest.',
 ]
 
 export function MercadoPagoTutorialModal({
@@ -85,7 +85,7 @@ export function MercadoPagoTutorialModal({
   const progressPercentage = Math.round((currentStep / TOTAL_STEPS) * 100)
 
   const handleCopyAppName = () => {
-    void navigator.clipboard.writeText('OrçaFácil - Marketplace')
+    void navigator.clipboard.writeText('Direct Gest - Marketplace')
     setCopiedAppName(true)
     setTimeout(() => setCopiedAppName(false), 2500)
   }
@@ -142,7 +142,7 @@ export function MercadoPagoTutorialModal({
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                  Siga este passo a passo para conectar sua conta do Mercado Pago ao OrçaFácil.
+                  Siga este passo a passo para conectar sua conta do Mercado Pago ao Direct Gest.
                 </p>
               </div>
             </div>
@@ -241,7 +241,7 @@ export function MercadoPagoTutorialModal({
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Para receber pagamentos dos seus clientes diretamente pelo <strong>OrçaFácil</strong>, você precisa ter uma conta ativa no <strong>Mercado Pago</strong>. É nessa conta que o dinheiro das vendas cairá.
+                Para receber pagamentos dos seus clientes diretamente pelo <strong>Direct Gest</strong>, você precisa ter uma conta ativa no <strong>Mercado Pago</strong>. É nessa conta que o dinheiro das vendas cairá.
               </p>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -382,7 +382,7 @@ export function MercadoPagoTutorialModal({
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                O Mercado Pago possui um ambiente específico para criação e gerenciamento de integrações com sistemas externos, chamado <strong>Mercado Pago Developers</strong>. É nesse ambiente que serão geradas as chaves necessárias para conectar sua conta Mercado Pago ao <strong>OrçaFácil</strong>.
+                O Mercado Pago possui um ambiente específico para criação e gerenciamento de integrações com sistemas externos, chamado <strong>Mercado Pago Developers</strong>. É nesse ambiente que serão geradas as chaves necessárias para conectar sua conta Mercado Pago ao <strong>Direct Gest</strong>.
               </p>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -444,7 +444,7 @@ export function MercadoPagoTutorialModal({
                       </div>
                       <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
                         <strong className="block text-slate-800 dark:text-white">Painel de Desenvolvedores</strong>
-                        <span>Aqui você encontra e gerencia as conexões da sua conta com sistemas externos como o OrçaFácil.</span>
+                        <span>Aqui você encontra e gerencia as conexões da sua conta com sistemas externos como o Direct Gest.</span>
                       </div>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 italic text-center">
@@ -476,12 +476,12 @@ export function MercadoPagoTutorialModal({
                   Etapa 3 de 8 — Conexão com o Sistema
                 </span>
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">
-                  Crie uma aplicação para o OrçaFácil
+                  Crie uma aplicação para o Direct Gest
                 </h3>
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                De maneira simples, a <strong>aplicação</strong> representa a ponte de conexão entre a conta Mercado Pago da sua empresa e o <strong>OrçaFácil</strong>.
+                De maneira simples, a <strong>aplicação</strong> representa a ponte de conexão entre a conta Mercado Pago da sua empresa e o <strong>Direct Gest</strong>.
               </p>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -508,7 +508,7 @@ export function MercadoPagoTutorialModal({
                         <span>No campo de nome da aplicação, informe:</span>
                         <div className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
                           <code className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex-1">
-                            OrçaFácil - Marketplace
+                            Direct Gest - Marketplace
                           </code>
                           <button
                             type="button"
@@ -530,7 +530,7 @@ export function MercadoPagoTutorialModal({
                     </li>
                     <li className="flex items-start gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">5</span>
-                      <span>Selecione o produto ou solução de pagamento compatível com a integração solicitada pelo OrçaFácil (Pagamentos online / Checkout Transparente / API).</span>
+                      <span>Selecione o produto ou solução de pagamento compatível com a integração solicitada pelo Direct Gest (Pagamentos online / Checkout Transparente / API).</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">6</span>
@@ -558,7 +558,7 @@ export function MercadoPagoTutorialModal({
                       <div>
                         <span className="text-[10px] font-bold text-slate-400 block">Nome da aplicação</span>
                         <div className="mt-1 px-2.5 py-1.5 rounded-lg border border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30 font-mono text-[11px] font-bold text-slate-800 dark:text-slate-100">
-                          OrçaFácil - Marketplace
+                          Direct Gest - Marketplace
                         </div>
                       </div>
                       <div className="pt-1 flex justify-end">
@@ -575,10 +575,10 @@ export function MercadoPagoTutorialModal({
                       Já possui uma aplicação criada?
                     </div>
                     <p className="leading-relaxed">
-                      Se já existir uma aplicação utilizada para conectar o OrçaFácil, você poderá selecioná-la na lista em vez de criar outra.
+                      Se já existir uma aplicação utilizada para conectar o Direct Gest, você poderá selecioná-la na lista em vez de criar outra.
                     </p>
                     <p className="leading-relaxed pt-1 border-t border-blue-200/60 dark:border-blue-800/60">
-                      <strong>Importante:</strong> Não escolha produtos de pagamento aleatoriamente. Utilize sempre a solução indicada pelo próprio OrçaFácil ou pela documentação fornecida pelo administrador do sistema.
+                      <strong>Importante:</strong> Não escolha produtos de pagamento aleatoriamente. Utilize sempre a solução indicada pelo próprio Direct Gest ou pela documentação fornecida pelo administrador do sistema.
                     </p>
                   </div>
 
@@ -610,13 +610,13 @@ export function MercadoPagoTutorialModal({
                 </h3>
               </div>
 
-              {/* Destaque do campo correspondente no OrçaFácil */}
+              {/* Destaque do campo correspondente no Direct Gest */}
               <div className="p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <Key className="w-5 h-5 text-emerald-600 shrink-0" />
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
-                      Campo correspondente no OrçaFácil:
+                      Campo correspondente no Direct Gest:
                     </span>
                     <strong className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                       Access Token do Mercado Pago da Empresa
@@ -629,7 +629,7 @@ export function MercadoPagoTutorialModal({
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                O <strong>Access Token</strong> é uma chave privada que permite ao <strong>OrçaFácil</strong> se comunicar com a conta Mercado Pago da sua empresa para realizar e consultar operações de pagamento com segurança.
+                O <strong>Access Token</strong> é uma chave privada que permite ao <strong>Direct Gest</strong> se comunicar com a conta Mercado Pago da sua empresa para realizar e consultar operações de pagamento com segurança.
               </p>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -640,7 +640,7 @@ export function MercadoPagoTutorialModal({
                   <ol className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
                     <li className="flex items-start gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-                      <span>Dentro do <strong>Mercado Pago Developers</strong>, selecione a aplicação criada para o OrçaFácil.</span>
+                      <span>Dentro do <strong>Mercado Pago Developers</strong>, selecione a aplicação criada para o Direct Gest.</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
@@ -684,7 +684,7 @@ export function MercadoPagoTutorialModal({
                     </li>
                     <li className="flex items-start gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">12</span>
-                      <span>Retorne ao <strong>OrçaFácil</strong> (nesta tela de configurações).</span>
+                      <span>Retorne ao <strong>Direct Gest</strong> (nesta tela de configurações).</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">13</span>
@@ -723,7 +723,7 @@ export function MercadoPagoTutorialModal({
                       Atenção:
                     </div>
                     <p className="leading-relaxed font-medium">
-                      <strong>Atenção:</strong> o Access Token é uma informação confidencial. Copie diretamente do Mercado Pago e cole no campo correspondente do OrçaFácil.
+                      <strong>Atenção:</strong> o Access Token é uma informação confidencial. Copie diretamente do Mercado Pago e cole no campo correspondente do Direct Gest.
                     </p>
                     <ul className="list-disc list-inside space-y-1 text-[11px] pt-1 border-t border-rose-200 dark:border-rose-800/70">
                       <li>Para pagamentos reais, utilizar o <strong>Access Token de produção</strong>.</li>
@@ -752,13 +752,13 @@ export function MercadoPagoTutorialModal({
                 </h3>
               </div>
 
-              {/* Destaque do campo correspondente no OrçaFácil */}
+              {/* Destaque do campo correspondente no Direct Gest */}
               <div className="p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
-                      Campo correspondente no OrçaFácil:
+                      Campo correspondente no Direct Gest:
                     </span>
                     <strong className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                       Public Key (Chave Pública)
@@ -802,7 +802,7 @@ export function MercadoPagoTutorialModal({
                     </li>
                     <li className="flex items-start gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">6</span>
-                      <span>Retorne ao <strong>OrçaFácil</strong>.</span>
+                      <span>Retorne ao <strong>Direct Gest</strong>.</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">7</span>
@@ -865,11 +865,11 @@ export function MercadoPagoTutorialModal({
                 </h3>
               </div>
 
-              {/* Destaque dos campos correspondentes no OrçaFácil */}
+              {/* Destaque dos campos correspondentes no Direct Gest */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-2xl bg-sky-50/90 dark:bg-sky-950/30 border border-sky-300 dark:border-sky-800">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 block">
-                    Campo no OrçaFácil (Para copiar e levar ao Mercado Pago):
+                    Campo no Direct Gest (Para copiar e levar ao Mercado Pago):
                   </span>
                   <strong className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 block">
                     URL do Webhook do Marketplace (HTTPS Pública para cadastrar no Mercado Pago)
@@ -877,7 +877,7 @@ export function MercadoPagoTutorialModal({
                 </div>
                 <div className="p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
-                    Campo no OrçaFácil (Para colar a chave gerada):
+                    Campo no Direct Gest (Para colar a chave gerada):
                   </span>
                   <strong className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 block">
                     Assinatura Secreta do Webhook (Webhook Secret - Opcional)
@@ -887,10 +887,10 @@ export function MercadoPagoTutorialModal({
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1.5">
                 <p>
-                  <strong>O que é o Webhook?</strong> O Webhook permite que o Mercado Pago envie notificações automáticas ao <strong>OrçaFácil</strong> sempre que ocorrerem eventos relacionados aos pagamentos.
+                  <strong>O que é o Webhook?</strong> O Webhook permite que o Mercado Pago envie notificações automáticas ao <strong>Direct Gest</strong> sempre que ocorrerem eventos relacionados aos pagamentos.
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  <strong>Exemplo prático:</strong> Quando um cliente realiza um pagamento via Pix ou Boleto, o Mercado Pago envia uma notificação instantânea ao OrçaFácil para que o sistema possa consultar a transação e atualizar o pedido automaticamente como pago.
+                  <strong>Exemplo prático:</strong> Quando um cliente realiza um pagamento via Pix ou Boleto, o Mercado Pago envia uma notificação instantânea ao Direct Gest para que o sistema possa consultar a transação e atualizar o pedido automaticamente como pago.
                 </p>
               </div>
 
@@ -908,7 +908,7 @@ export function MercadoPagoTutorialModal({
                   <ol className="list-decimal list-inside text-xs text-slate-700 dark:text-slate-300 space-y-1.5 leading-relaxed">
                     <li>Entre no <strong>Mercado Pago Developers</strong>.</li>
                     <li>Acesse <strong>Suas integrações</strong>.</li>
-                    <li>Selecione a aplicação criada para o OrçaFácil.</li>
+                    <li>Selecione a aplicação criada para o Direct Gest.</li>
                     <li>No menu lateral da aplicação, procure a opção <strong className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">Webhooks</strong>.</li>
                     <li>Clique em <strong className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-900 dark:text-sky-200">Configurar notificações</strong>.</li>
                   </ol>
@@ -925,13 +925,13 @@ export function MercadoPagoTutorialModal({
                     </h4>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    O OrçaFácil já disponibiliza um endereço próprio e pronto para receber as notificações. <strong>Você não precisa desenvolver nem criar esse endereço</strong> — basta copiar a URL oficial da sua organização abaixo:
+                    O Direct Gest já disponibiliza um endereço próprio e pronto para receber as notificações. <strong>Você não precisa desenvolver nem criar esse endereço</strong> — basta copiar a URL oficial da sua organização abaixo:
                   </p>
 
                   {/* Caixa para copiar a URL diretamente */}
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
                     <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">
-                      URL do Webhook do Marketplace disponibilizada pelo OrçaFácil:
+                      URL do Webhook do Marketplace disponibilizada pelo Direct Gest:
                     </span>
                     <div className="flex items-center gap-2">
                       <input
@@ -961,7 +961,7 @@ export function MercadoPagoTutorialModal({
 
                   <ol className="list-decimal list-inside text-xs text-slate-700 dark:text-slate-300 space-y-1 leading-relaxed">
                     <li>Localize o campo <strong>URL do Webhook do Marketplace (HTTPS Pública para cadastrar no Mercado Pago)</strong> na tela <code>/settings/organization</code> (ou copie na caixa acima).</li>
-                    <li>Copie o endereço disponibilizado pelo OrçaFácil.</li>
+                    <li>Copie o endereço disponibilizado pelo Direct Gest.</li>
                     <li>Retorne ao painel do Mercado Pago na configuração de Webhooks.</li>
                     <li>Localize o campo <strong>URL de produção</strong> (dentro de Modo de produção) e cole o endereço copiado.</li>
                   </ol>
@@ -978,14 +978,14 @@ export function MercadoPagoTutorialModal({
                     </h4>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Os eventos determinam quais avisos serão enviados ao sistema. Selecione os eventos indicados pelo OrçaFácil:
+                    Os eventos determinam quais avisos serão enviados ao sistema. Selecione os eventos indicados pelo Direct Gest:
                   </p>
                   <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-950 dark:text-emerald-200 space-y-1">
                     <p className="leading-relaxed">
-                      Para a integração baseada em pagamentos do OrçaFácil, selecione o evento <strong className="px-1.5 py-0.5 rounded bg-emerald-200/70 dark:bg-emerald-900 font-mono">Pagamentos (payment)</strong>. (Para integrações baseadas em Orders API, poderá ser necessário selecionar <code className="font-mono">orders</code>).
+                      Para a integração baseada em pagamentos do Direct Gest, selecione o evento <strong className="px-1.5 py-0.5 rounded bg-emerald-200/70 dark:bg-emerald-900 font-mono">Pagamentos (payment)</strong>. (Para integrações baseadas em Orders API, poderá ser necessário selecionar <code className="font-mono">orders</code>).
                     </p>
                     <p className="text-[11px] text-emerald-800 dark:text-emerald-300 pt-1">
-                      <strong>Nota:</strong> Não é necessário marcar todos os eventos da lista — escolha apenas o que corresponde à implementação do OrçaFácil e clique em <strong>Salvar</strong>.
+                      <strong>Nota:</strong> Não é necessário marcar todos os eventos da lista — escolha apenas o que corresponde à implementação do Direct Gest e clique em <strong>Salvar</strong>.
                     </p>
                   </div>
                 </div>
@@ -1004,7 +1004,7 @@ export function MercadoPagoTutorialModal({
                     <li>Depois de salvar a configuração do Webhook, procure o campo <strong className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-900 dark:text-sky-200">Assinatura secreta</strong> na mesma tela.</li>
                     <li>Caso exista a opção de visualizar ou copiar a chave, clique nela.</li>
                     <li>Copie a assinatura secreta completa.</li>
-                    <li>Retorne ao <strong>OrçaFácil</strong>.</li>
+                    <li>Retorne ao <strong>Direct Gest</strong>.</li>
                     <li>Cole o conteúdo no campo: <strong className="text-emerald-700 dark:text-emerald-400">Assinatura Secreta do Webhook (Webhook Secret - Opcional)</strong>.</li>
                   </ol>
                 </div>
@@ -1019,7 +1019,7 @@ export function MercadoPagoTutorialModal({
                   </div>
                   <ul className="list-disc list-inside space-y-0.5 text-[11px]">
                     <li><strong>Não invente uma URL</strong> e <strong>não utilize localhost</strong>.</li>
-                    <li>A URL deve ser <strong>exatamente a disponibilizada pelo OrçaFácil</strong>.</li>
+                    <li>A URL deve ser <strong>exatamente a disponibilizada pelo Direct Gest</strong>.</li>
                     <li><strong>Não confunda</strong> a Assinatura Secreta com o Access Token ou com a Public Key.</li>
                   </ul>
                 </div>
@@ -1030,7 +1030,7 @@ export function MercadoPagoTutorialModal({
                     Por que preencher a Assinatura Secreta?
                   </div>
                   <p className="text-[11px] leading-relaxed">
-                    Essa assinatura é utilizada para verificar se as notificações recebidas pelo OrçaFácil são legítimas e vieram realmente do Mercado Pago. Embora o campo esteja identificado como opcional, <strong>recomendamos fortemente seu preenchimento</strong> para aumentar a segurança da integração.
+                    Essa assinatura é utilizada para verificar se as notificações recebidas pelo Direct Gest são legítimas e vieram realmente do Mercado Pago. Embora o campo esteja identificado como opcional, <strong>recomendamos fortemente seu preenchimento</strong> para aumentar a segurança da integração.
                   </p>
                 </div>
               </div>
@@ -1038,7 +1038,7 @@ export function MercadoPagoTutorialModal({
           )}
 
           {/* ============================================================== */}
-          {/* ETAPA 7 — Conferir as informações no OrçaFácil                 */}
+          {/* ETAPA 7 — Conferir as informações no Direct Gest                 */}
           {/* ============================================================== */}
           {currentStep === 7 && (
             <div className="space-y-5 animate-in fade-in-50">
@@ -1052,7 +1052,7 @@ export function MercadoPagoTutorialModal({
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Antes de salvar a configuração no <strong>OrçaFácil</strong>, confira na tabela abaixo se cada campo foi preenchido com a informação correta coletada no Mercado Pago:
+                Antes de salvar a configuração no <strong>Direct Gest</strong>, confira na tabela abaixo se cada campo foi preenchido com a informação correta coletada no Mercado Pago:
               </p>
 
               {/* Tabela visual relacionando os campos */}
@@ -1061,7 +1061,7 @@ export function MercadoPagoTutorialModal({
                   <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider">
                     <tr>
                       <th className="py-3 px-4 border-b border-slate-200 dark:border-slate-700">
-                        Campo no OrçaFácil
+                        Campo no Direct Gest
                       </th>
                       <th className="py-3 px-4 border-b border-slate-200 dark:border-slate-700">
                         Informação que deve ser inserida
@@ -1098,7 +1098,7 @@ export function MercadoPagoTutorialModal({
                         URL do Webhook do Marketplace
                       </td>
                       <td className="py-3 px-4 text-slate-700 dark:text-slate-300">
-                        Endereço HTTPS disponibilizado pelo OrçaFácil
+                        Endereço HTTPS disponibilizado pelo Direct Gest
                       </td>
                     </tr>
                   </tbody>
@@ -1143,7 +1143,7 @@ export function MercadoPagoTutorialModal({
                 </div>
 
                 <p className="text-xs text-slate-600 dark:text-slate-400 pt-1">
-                  Revise todas as informações com atenção antes de clicar em <strong>Salvar Configurações</strong> na tela do OrçaFácil.
+                  Revise todas as informações com atenção antes de clicar em <strong>Salvar Configurações</strong> na tela do Direct Gest.
                 </p>
               </div>
             </div>
@@ -1165,13 +1165,13 @@ export function MercadoPagoTutorialModal({
                   Pronto! Suas credenciais estão configuradas.
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Parabéns! Você concluiu as etapas necessárias para conectar sua conta Mercado Pago ao OrçaFácil.
+                  Parabéns! Você concluiu as etapas necessárias para conectar sua conta Mercado Pago ao Direct Gest.
                 </p>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   Agora suas credenciais estão prontas para serem utilizadas pelo sistema.
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Caso tenha dificuldades durante alguma etapa, consulte a documentação oficial do Mercado Pago abaixo ou entre em contato com o suporte do OrçaFácil.
+                  Caso tenha dificuldades durante alguma etapa, consulte a documentação oficial do Mercado Pago abaixo ou entre em contato com o suporte do Direct Gest.
                 </p>
               </div>
 

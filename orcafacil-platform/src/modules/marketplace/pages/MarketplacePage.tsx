@@ -331,7 +331,7 @@ function MarketplaceStorefrontContent({
               © {new Date().getFullYear()} {displayStoreName}. Todos os direitos reservados.
             </p>
             <p>
-              Loja virtual integrada ao sistema de gestão OrçaFácil • Pagamentos processados via Mercado Pago
+              Loja virtual integrada ao sistema de gestão Direct Gest • Pagamentos processados via Mercado Pago
             </p>
           </div>
         </div>

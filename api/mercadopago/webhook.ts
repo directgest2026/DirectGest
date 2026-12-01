@@ -122,7 +122,7 @@ export default async function handler(req: any, res: any) {
           const approvalErr = await approvalRes.text()
           console.error('Erro na RPC de aprovação de pagamento:', approvalErr)
         } else {
-          console.log(`[ControleSoft] Pagamento PIX #${mpPaymentId} aprovado e sistema liberado com sucesso.`)
+          console.log(`[Direct Gest] Pagamento PIX #${mpPaymentId} aprovado e sistema liberado com sucesso.`)
         }
       }
     }

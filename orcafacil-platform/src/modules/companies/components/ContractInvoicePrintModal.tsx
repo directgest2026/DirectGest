@@ -53,9 +53,9 @@ export function ContractInvoicePrintModal({
   }
 
   const handleCopyWhatsApp = () => {
-    const text = `*Fatura de Licença de Software - JB Software*\n\n` +
+    const text = `*Fatura de Licença de Software - Direct Gest*\n\n` +
       `Olá *${invoice.clientName}*,\n` +
-      `Segue a cobrança da sua assinatura do sistema JB Gestão:\n\n` +
+      `Segue a cobrança da sua assinatura do sistema Direct Gest:\n\n` +
       `📄 *Fatura Nº:* ${invoice.invoiceNumber}\n` +
       `📅 *Mês de Referência:* ${invoice.referenceMonth}\n` +
       `⏰ *Vencimento:* ${formatIsoDate(invoice.dueDate)}\n` +
@@ -219,7 +219,7 @@ export function ContractInvoicePrintModal({
             <div className="flex justify-between items-start border-b border-gray-200 dark:border-slate-800 pb-5">
               <div>
                 <span className="text-xs font-bold text-blue-600 uppercase tracking-widest">
-                  JB SOFTWARE & TECNOLOGIA
+                  DIRECT GEST — SISTEMA DE GESTÃO
                 </span>
                 <h1 className="text-xl font-extrabold text-gray-900 dark:text-white mt-0.5">
                   FATURA DE LOCAÇÃO DE SOFTWARE

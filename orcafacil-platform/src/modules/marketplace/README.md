@@ -1,8 +1,8 @@
-# Módulo Marketplace Integrado ao Estoque e Mercado Pago – OrçaFácil
+# Módulo Marketplace Integrado ao Estoque e Mercado Pago – Direct Gest
 
 ## 1. Visão Geral e Arquitetura
 
-O módulo **Marketplace** transforma o estoque de cada empresa cadastrada no OrçaFácil em um canal de vendas online completo (e-commerce multi-tenant), separando claramente o ambiente administrativo da loja virtual pública:
+O módulo **Marketplace** transforma o estoque de cada empresa cadastrada no Direct Gest em um canal de vendas online completo (e-commerce multi-tenant), separando claramente o ambiente administrativo da loja virtual pública:
 
 - **Ambiente Administrativo da Empresa (`/orcafacil/marketplace`)**: Acessado pelo menu lateral **Marketplace**. Centraliza os indicadores em tempo real, listagem e filtros de pedidos, detalhamento completo, controle de status operacional, cancelamento/estorno e relatórios comerciais.
 - **Configuração de Pagamento por Empresa (`/settings/organization`)**: Seção **Integração Mercado Pago • Marketplace**, onde cada empresa configura suas próprias credenciais do Mercado Pago com isolamento multi-tenant.

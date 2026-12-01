@@ -384,7 +384,7 @@ export const marketplaceService = {
   },
 
   /**
-   * Consulta cliente por CPF ou CNPJ na base do OrçaFácil
+   * Consulta cliente por CPF ou CNPJ na base do Direct Gest
    */
   async checkCustomerByCpf(
     orgId: UUID,
@@ -509,7 +509,7 @@ export const marketplaceService = {
   },
 
   /**
-   * Cadastra ou atualiza cliente no OrçaFácil a partir do Marketplace
+   * Cadastra ou atualiza cliente no Direct Gest a partir do Marketplace
    */
   async registerCustomer(
     orgId: UUID,

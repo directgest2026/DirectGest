@@ -52,7 +52,7 @@ export function InvoicePixModal({
     'controlesoft@outlook.com'
 
   const receiverName =
-    contract?.licensorName || 'JB SOFTWARE & TECNOLOGIA LTDA'
+    contract?.licensorName || 'Direct Gest'
   const receiverDocument =
     contract?.licensorDocument || '00.000.000/0001-00'
 

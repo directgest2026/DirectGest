@@ -233,7 +233,7 @@ export function ProductDetailModal({
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400">
                 <ShieldCheck className="h-3.5 w-3.5 text-purple-600" />
-                <span>Geração direta de Ordem de Compra oficial no OrçaFácil</span>
+                <span>Geração direta de Ordem de Compra oficial no Direct Gest</span>
               </div>
             </div>
           </div>

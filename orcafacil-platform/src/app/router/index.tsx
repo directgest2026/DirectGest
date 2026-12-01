@@ -138,7 +138,7 @@ export const router = createBrowserRouter([
     element: <CustomerQuotesPortalPage />,
   },
 
-  // Loja Virtual Pública do Marketplace Integrado ao OrçaFácil
+  // Loja Virtual Pública do Marketplace Integrado ao Direct Gest
   {
     path: '/marketplace',
     element: <MarketplacePage />,
