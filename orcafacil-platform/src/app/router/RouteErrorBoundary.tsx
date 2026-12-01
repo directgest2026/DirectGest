@@ -3,6 +3,18 @@ import { useRouteError, useNavigate } from 'react-router-dom'
 import { AlertCircle, RefreshCw, Home } from 'lucide-react'
 import { Button } from '@shared/components/ui/Button'
 import { BrandLogo } from '@shared/components/BrandLogo'
+import { logger } from '@shared/lib/logger'
+
+function isChunkLoadError(message: string): boolean {
+  const lower = message.toLowerCase()
+  return (
+    lower.includes('failed to fetch dynamically imported module') ||
+    lower.includes('importing a module script failed') ||
+    lower.includes('chunkloaderror') ||
+    lower.includes('loading chunk') ||
+    lower.includes('unable to preload css')
+  )
+}
 
 export function RouteErrorBoundary() {
   const error = useRouteError()
@@ -15,9 +27,12 @@ export function RouteErrorBoundary() {
       ? error
       : 'Ocorreu um erro inesperado ao carregar esta página.'
 
-  // Se o erro for um desalinhamento transitório de hooks provocado por Hot Module Replacement (HMR) em desenvolvimento,
-  // recarrega automaticamente uma única vez para auto-recuperar a tela de imediato sem travar o usuário
+  // Auto-recuperação (máximo 1 reload a cada 15s) para desalinhamento de hooks HMR ou chunks desatualizados após novo deploy
   useEffect(() => {
+    logger.error('Erro capturado no RouteErrorBoundary', error, {
+      pathname: typeof window !== 'undefined' ? window.location.pathname : undefined,
+    })
+
     const isHooksMismatch =
       typeof errorMessage === 'string' &&
       (errorMessage.includes('Rendered more hooks') ||
@@ -25,18 +40,17 @@ export function RouteErrorBoundary() {
         errorMessage.includes('rendered more hooks') ||
         errorMessage.includes('rendered fewer hooks'))
 
-    if (isHooksMismatch) {
-      const reloadKey = 'cs_hmr_hook_autoreload'
+    if (isHooksMismatch || isChunkLoadError(errorMessage)) {
+      const reloadKey = 'cs_route_error_autoreload'
       const lastReload = sessionStorage.getItem(reloadKey)
       const now = Date.now()
 
-      // Evita loop caso não seja HMR transitório (limite de 1 reload automático a cada 10 segundos)
-      if (!lastReload || now - Number(lastReload) > 10000) {
+      if (!lastReload || now - Number(lastReload) > 15000) {
         sessionStorage.setItem(reloadKey, String(now))
         window.location.reload()
       }
     }
-  }, [errorMessage])
+  }, [error, errorMessage])
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12">
