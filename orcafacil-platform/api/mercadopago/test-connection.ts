@@ -16,34 +16,60 @@ export default async function handler(req: any, res: any) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {})
+    const organizationId = (body.organizationId as string)?.trim() || (req.query?.organizationId as string)?.trim() || ''
     let token =
       (body.accessToken as string)?.trim() ||
       (req.headers.authorization ? req.headers.authorization.replace('Bearer ', '').trim() : '') ||
       (req.query?.token as string)?.trim() ||
-      process.env.MERCADO_PAGO_ACCESS_TOKEN ||
       ''
+
+    if (token && token.includes('•')) {
+      token = ''
+    }
 
     if (!token) {
       const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || ''
       const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || ''
       if (supabaseUrl && serviceRoleKey) {
         try {
-          const settingsRes = await fetch(`${supabaseUrl}/rest/v1/mercadopago_settings?select=access_token&order=updated_at.desc&limit=1`, {
-            headers: {
-              apikey: serviceRoleKey,
-              Authorization: `Bearer ${serviceRoleKey}`,
-            },
-          })
-          if (settingsRes.ok) {
-            const rows = await settingsRes.json()
-            if (rows?.[0]?.access_token) {
-              token = rows[0].access_token
+          if (organizationId) {
+            const orgSettingsRes = await fetch(
+              `${supabaseUrl}/rest/v1/organization_mercadopago_settings?organization_id=eq.${encodeURIComponent(organizationId)}&select=access_token&limit=1`,
+              {
+                headers: {
+                  apikey: serviceRoleKey,
+                  Authorization: `Bearer ${serviceRoleKey}`,
+                },
+              }
+            )
+            if (orgSettingsRes.ok) {
+              const rows = await orgSettingsRes.json()
+              if (rows?.[0]?.access_token) {
+                token = rows[0].access_token
+              }
+            }
+          } else {
+            const settingsRes = await fetch(`${supabaseUrl}/rest/v1/mercadopago_settings?select=access_token&limit=1`, {
+              headers: {
+                apikey: serviceRoleKey,
+                Authorization: `Bearer ${serviceRoleKey}`,
+              },
+            })
+            if (settingsRes.ok) {
+              const rows = await settingsRes.json()
+              if (rows?.[0]?.access_token) {
+                token = rows[0].access_token
+              }
             }
           }
         } catch (dbErr) {
           console.error('Erro ao ler token no banco:', dbErr)
         }
       }
+    }
+
+    if (!token && !organizationId) {
+      token = process.env.MERCADO_PAGO_ACCESS_TOKEN || ''
     }
 
     if (!token) {
