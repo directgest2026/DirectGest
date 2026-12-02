@@ -186,7 +186,7 @@ export default async function handler(req: any, res: any) {
 
     const ov = customerOverrides || {}
     const orderNumber = `MKT-${Date.now().toString().slice(-8)}-${Math.floor(100 + Math.random() * 900)}`
-    const reservationExpiry = new Date(Date.now() + 30 * 60_000).toISOString()
+    const reservationExpiry = new Date(Date.now() + 24 * 60 * 60_000).toISOString()
 
     // 2d. Insere marketplace_orders
     const orderInsertRes = await fetch(`${supabaseUrl}/rest/v1/marketplace_orders`, {

@@ -151,6 +151,9 @@ function CheckoutContent({
     const unsubscribe = marketplaceService.subscribeToOrderRealtime(createdOrder.id, (updated) => {
       if (updated.paymentStatus) {
         setLivePaymentStatus(updated.paymentStatus)
+        if (updated.paymentStatus === 'approved') {
+          clearCart()
+        }
       }
       if (updated.orderStatus) {
         setLiveOrderStatus(updated.orderStatus)
@@ -170,6 +173,7 @@ function CheckoutContent({
             if (res.data.isApproved) {
               setLivePaymentStatus('approved')
               setLiveOrderStatus('payment_confirmed')
+              clearCart()
             } else if (res.data.status) {
               setLivePaymentStatus(res.data.status)
             }
@@ -313,9 +317,6 @@ function CheckoutContent({
     }
 
     const order = orderRes.data
-    setCreatedOrder(order)
-    setLiveOrderStatus('awaiting_payment')
-    setLivePaymentStatus('pending')
 
     setAuthenticatedCustomer({
       ...authenticatedCustomer,
@@ -332,13 +333,21 @@ function CheckoutContent({
     setIsSubmitting(false)
 
     if (!payRes.success) {
+      // Libera a reserva imediatamente se não foi possível gerar a cobrança/tela do PIX
+      void marketplaceService.cancelCustomerOrder({
+        organizationId: storeInfo.id,
+        orderId: order.id,
+        customerName: customerOverrides.name,
+        reason: 'Falha ao gerar cobrança de pagamento',
+      })
       setCheckoutError(payRes.error)
       return
     }
 
+    setCreatedOrder(order)
+    setLiveOrderStatus('awaiting_payment')
     setPaymentTx(payRes.data)
     setLivePaymentStatus(payRes.data.status || 'pending')
-    clearCart()
   }
 
   const handleReissueExpiredPayment = async (newMethod?: MarketplacePaymentMethod) => {
