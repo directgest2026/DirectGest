@@ -121,7 +121,7 @@ export interface ServiceOrderDetail {
 
 export const SERVICE_ORDER_STATUS_LABELS: Record<ServiceOrderStatus, string> = {
   queue: 'Fila de Atendimento',
-  approved: 'Aprovada',
+  approved: 'Aprovado',
   pending_approval: 'Pendente de Aprovação',
   pending: 'Pendente',
   in_maintenance: 'Em Manutenção',

@@ -42,22 +42,20 @@ import { SendServiceOrderWhatsAppModal } from '../components/SendServiceOrderWha
 
 const STATUS_TABS: readonly ('all' | ServiceOrderStatus)[] = [
   'all',
-  'approved',
-  'pending_approval',
   'queue',
   'in_maintenance',
   'pending',
+  'approved',
   'ready',
-  'closed',
 ]
 
 const STATUS_SORT_ORDER: Record<ServiceOrderStatus, number> = {
-  pending_approval: 1,
-  approved: 2,
-  queue: 3,
-  in_maintenance: 4,
-  pending: 5,
-  ready: 6,
+  queue: 1,
+  in_maintenance: 2,
+  pending: 3,
+  approved: 4,
+  ready: 5,
+  pending_approval: 6,
   closed: 7,
 }
 
@@ -352,10 +350,10 @@ export function ServiceOrdersListPage() {
     return {
       total: orders.length,
       queue: orders.filter((o) => o.status === 'queue').length,
-      pending: orders.filter((o) => o.status === 'pending').length,
       inMaintenance: orders.filter((o) => o.status === 'in_maintenance').length,
+      pending: orders.filter((o) => o.status === 'pending').length,
+      approved: orders.filter((o) => o.status === 'approved').length,
       ready: orders.filter((o) => o.status === 'ready').length,
-      closed: orders.filter((o) => o.status === 'closed').length,
     }
   }, [orders])
 
@@ -459,27 +457,6 @@ export function ServiceOrdersListPage() {
         </Card>
 
         <Card
-          onClick={() => handleFilterChange('pending')}
-          className={`cursor-pointer transition-all hover:shadow-md rounded-xl shadow-xs border-amber-100 dark:border-amber-900/50 bg-gradient-to-br from-amber-50/50 to-white dark:from-amber-950/30 dark:to-slate-900 ${
-            filterStatus === 'pending' ? 'ring-2 ring-amber-500/50' : ''
-          }`}
-        >
-          <CardContent className="p-3.5 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase">
-                Pendente
-              </p>
-              <p className="text-lg font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
-                {metrics.pending} pendente(s)
-              </p>
-            </div>
-            <div className="rounded-xl bg-amber-100 dark:bg-amber-900/60 p-2 text-amber-700 dark:text-amber-300">
-              <Clock className="h-4 w-4" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card
           onClick={() => handleFilterChange('in_maintenance')}
           className={`cursor-pointer transition-all hover:shadow-md rounded-xl shadow-xs border-blue-100 dark:border-blue-900/50 bg-gradient-to-br from-blue-50/50 to-white dark:from-blue-950/30 dark:to-slate-900 ${
             filterStatus === 'in_maintenance' ? 'ring-2 ring-blue-500/50' : ''
@@ -501,6 +478,48 @@ export function ServiceOrdersListPage() {
         </Card>
 
         <Card
+          onClick={() => handleFilterChange('pending')}
+          className={`cursor-pointer transition-all hover:shadow-md rounded-xl shadow-xs border-amber-100 dark:border-amber-900/50 bg-gradient-to-br from-amber-50/50 to-white dark:from-amber-950/30 dark:to-slate-900 ${
+            filterStatus === 'pending' ? 'ring-2 ring-amber-500/50' : ''
+          }`}
+        >
+          <CardContent className="p-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase">
+                Pendente
+              </p>
+              <p className="text-lg font-extrabold text-amber-700 dark:text-amber-300 mt-0.5">
+                {metrics.pending} pendente(s)
+              </p>
+            </div>
+            <div className="rounded-xl bg-amber-100 dark:bg-amber-900/60 p-2 text-amber-700 dark:text-amber-300">
+              <Clock className="h-4 w-4" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card
+          onClick={() => handleFilterChange('approved')}
+          className={`cursor-pointer transition-all hover:shadow-md rounded-xl shadow-xs border-teal-100 dark:border-teal-900/50 bg-gradient-to-br from-teal-50/50 to-white dark:from-teal-950/30 dark:to-slate-900 ${
+            filterStatus === 'approved' ? 'ring-2 ring-teal-500/50' : ''
+          }`}
+        >
+          <CardContent className="p-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase">
+                Aprovado
+              </p>
+              <p className="text-lg font-extrabold text-teal-700 dark:text-teal-300 mt-0.5">
+                {metrics.approved} aprovado(s)
+              </p>
+            </div>
+            <div className="rounded-xl bg-teal-100 dark:bg-teal-900/60 p-2 text-teal-700 dark:text-teal-300">
+              <ClipboardCheck className="h-4 w-4" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card
           onClick={() => handleFilterChange('ready')}
           className={`cursor-pointer transition-all hover:shadow-md rounded-xl shadow-xs border-emerald-100 dark:border-emerald-900/50 bg-gradient-to-br from-emerald-50/50 to-white dark:from-emerald-950/30 dark:to-slate-900 ${
             filterStatus === 'ready' ? 'ring-2 ring-emerald-500/50' : ''
@@ -509,35 +528,14 @@ export function ServiceOrdersListPage() {
           <CardContent className="p-3.5 flex items-center justify-between">
             <div>
               <p className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase">
-                Pronto
+                Finalizada
               </p>
               <p className="text-lg font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
-                {metrics.ready} pronto(s)
+                {metrics.ready} finalizada(s)
               </p>
             </div>
             <div className="rounded-xl bg-emerald-100 dark:bg-emerald-900/60 p-2 text-emerald-700 dark:text-emerald-300">
               <CheckCircle2 className="h-4 w-4" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card
-          onClick={() => handleFilterChange('closed')}
-          className={`cursor-pointer transition-all hover:shadow-md rounded-xl shadow-xs border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-100/60 to-white dark:from-slate-800/40 dark:to-slate-900 ${
-            filterStatus === 'closed' ? 'ring-2 ring-slate-500/50' : ''
-          }`}
-        >
-          <CardContent className="p-3.5 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase">
-                O.S. Encerrada
-              </p>
-              <p className="text-lg font-extrabold text-slate-700 dark:text-slate-300 mt-0.5">
-                {metrics.closed} encerrada(s)
-              </p>
-            </div>
-            <div className="rounded-xl bg-slate-200 dark:bg-slate-800 p-2 text-slate-700 dark:text-slate-300">
-              <ClipboardCheck className="h-4 w-4" />
             </div>
           </CardContent>
         </Card>
